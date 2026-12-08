@@ -1,11 +1,13 @@
 import { type Segment, type SessionDetail } from '@vaani/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ApiError, api } from '@/lib/api';
+import { api } from '@/lib/api';
 
 const SAVE_DELAY_MS = 800;
 
-export type SaveState = { status: 'idle' | 'pending' | 'saved' } | { status: 'failed'; message: string };
+export interface SaveState {
+  status: 'idle' | 'pending' | 'saved' | 'failed';
+}
 
 /**
  * Text as the user typed it, saved shortly after they stop.
@@ -38,8 +40,8 @@ export function useAutosave(sessionId: string) {
         setState({ status: unsaved.current.size > 0 ? 'pending' : 'saved' });
         void queryClient.invalidateQueries({ queryKey: ['revisions', sessionId] });
         void queryClient.invalidateQueries({ queryKey: ['sessions'] });
-      } catch (error) {
-        setState({ status: 'failed', message: error instanceof ApiError ? error.message : 'Saving failed.' });
+      } catch {
+        setState({ status: 'failed' });
       }
     });
     return saving.current;

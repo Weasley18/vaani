@@ -63,7 +63,7 @@ test('records, saves, finds, edits, restores, exports and deletes a transcript',
   );
 
   await button(page, 'Revisions').click();
-  await button(page, /^Original from the engine/).click();
+  await button(page, /^Original/).click();
   await expect(first).toHaveValue(FIRST);
   await button(page, 'Restore this version').click();
   await expect(page.getByText('Version restored')).toBeVisible();
@@ -132,6 +132,44 @@ test('explains what to do when the microphone is blocked or missing', async ({ p
   await expect(page.getByRole('heading', { name: 'No recordings yet' })).toBeVisible();
 });
 
+test('shows every screen in the language that is chosen', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('combobox', { name: 'Language' }).click();
+  await page.getByRole('option', { name: 'اردو' }).click();
+
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.getByText('کل کی meeting 5 بجے ہے please time پر آنا۔')).toBeVisible();
+  await button(page, 'ریکارڈنگ شروع کریں').click();
+  await expect(page.locator('[data-final=true]').first()).toBeVisible();
+  await button(page, 'روکیں اور سیو کریں').click();
+  await button(page, 'ٹرانسکرپٹ ایڈٹ کریں').click();
+  await expect(page.getByRole('textbox').nth(1)).toHaveValue(FIRST);
+
+  const expectTranslated = async () => {
+    // Product names, units and what the person said may stay in Latin letters. Menus and labels may not.
+    const english = /\b(the|your|recording|language|search|from|saved|words|copy|export|theme|studio|history)\b/i;
+    await expect(page.getByRole('main')).not.toContainText(english);
+    await expect(page.getByRole('navigation').first()).not.toContainText(english);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  };
+  for (const path of ['/', '/history', '/performance', '/nowhere']) {
+    // The choice survives a reload.
+    await page.goto(path);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ur-IN');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    if (path !== '/') await expectTranslated();
+  }
+
+  await button(page, 'English').click();
+  await expect(page.getByRole('link', { name: 'History' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  await page.getByRole('link', { name: 'Studio' }).click();
+  await expect(page.getByRole('combobox', { name: 'Language' })).toHaveText('اردو');
+  await button(page, 'اردو').click();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+});
+
 for (const theme of ['light', 'dark'] as const) {
   test(`has no detectable accessibility problems in the ${theme} theme`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
@@ -148,7 +186,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByText('No edits yet.')).toBeVisible();
     await check();
     await page.getByRole('link', { name: 'History' }).click();
-    await expect(page.getByText('1 recording')).toBeVisible();
+    await expect(page.getByText('Recordings: 1')).toBeVisible();
     await check();
     await page.getByRole('link', { name: 'Performance' }).click();
     await expect(page.getByRole('heading', { name: 'Words it gets wrong' })).toBeVisible();

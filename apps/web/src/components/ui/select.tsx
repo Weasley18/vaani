@@ -24,7 +24,7 @@ export function Select<T extends string>({ label, value, options, onChange, disa
       <Primitive.Trigger
         aria-label={label}
         className={cn(
-          'inline-flex h-9 items-center justify-between gap-2 rounded-lg border border-line bg-sheet px-3 text-left whitespace-nowrap transition-colors duration-150 hover:bg-raised max-sm:h-11 disabled:opacity-45',
+          'inline-flex h-9 items-center justify-between gap-2 rounded-lg border border-line bg-sheet px-3 text-start whitespace-nowrap transition-colors duration-150 hover:bg-raised max-sm:h-11 disabled:opacity-45',
           className,
         )}
       >
@@ -44,11 +44,11 @@ export function Select<T extends string>({ label, value, options, onChange, disa
               <Primitive.Item
                 key={option.value}
                 value={option.value}
-                className="relative rounded-lg py-1.5 pr-9 pl-3 outline-none select-none data-highlighted:bg-raised"
+                className="relative rounded-lg py-1.5 ps-3 pe-9 outline-none select-none data-highlighted:bg-raised"
               >
                 <Primitive.ItemText>{option.label}</Primitive.ItemText>
                 {option.description && <div className="text-sm text-muted">{option.description}</div>}
-                <Primitive.ItemIndicator className="absolute top-2 right-3">
+                <Primitive.ItemIndicator className="absolute top-2 end-3">
                   <Check className="size-4 text-action" />
                 </Primitive.ItemIndicator>
               </Primitive.Item>

@@ -4,6 +4,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'reac
 import { toast } from 'sonner';
 import { Dock } from '@/components/dock';
 import { Button } from '@/components/ui/button';
+import { t } from '@/i18n';
 import { audioUrl } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { formatClock } from '@/lib/format';
@@ -25,7 +26,7 @@ export function AudioPlayer({ ref, sessionId, durationMs, segments, onProgress }
   const [playing, setPlaying] = useState(false);
   const [positionMs, setPositionMs] = useState(0);
 
-  const play = () => audioRef.current!.play().catch(() => toast.error('The audio could not be played.'));
+  const play = () => audioRef.current!.play().catch(() => toast.error(t('editor.audioFailed')));
   const seek = (ms: number) => {
     audioRef.current!.currentTime = ms / 1000;
     setPositionMs(ms);
@@ -65,14 +66,14 @@ export function AudioPlayer({ ref, sessionId, durationMs, segments, onProgress }
         <Button
           variant="primary"
           size="icon"
-          aria-label={playing ? 'Pause' : 'Play'}
+          aria-label={t(playing ? 'live.pause' : 'editor.play')}
           onClick={() => (playing ? audioRef.current!.pause() : void play())}
           className="size-11"
         >
           {playing ? <Pause className="fill-current" /> : <Play className="fill-current" />}
         </Button>
         <Timeline segments={segments} durationMs={durationMs} positionMs={positionMs} onSeek={seek} />
-        <span className="shrink-0 text-right tabular-nums">
+        <span className="shrink-0 text-end tabular-nums">
           {formatClock(positionMs)}
           <span className="block text-sm text-muted">{formatClock(durationMs)}</span>
         </span>
@@ -88,11 +89,17 @@ interface TimelineProps {
   onSeek(ms: number): void;
 }
 
-/** Every sentence hangs from the line where it was spoken, so pauses and missing audio can be seen. */
+/**
+ * Every sentence hangs from the line where it was spoken, so pauses and missing audio can be seen.
+ * Time runs from left to right in every language, as it does in other players.
+ */
 function Timeline({ segments, durationMs, positionMs, onSeek }: TimelineProps) {
   const percent = (ms: number) => `${Math.min(100, (ms / durationMs) * 100)}%`;
   return (
-    <div className="relative h-11 min-w-0 flex-1 rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-action">
+    <div
+      dir="ltr"
+      className="relative h-11 min-w-0 flex-1 rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-action"
+    >
       {segments.map(({ id, kind, startMs, endMs }) => {
         if (startMs === null || endMs === null) return null;
         const reached = positionMs >= startMs;
@@ -113,7 +120,7 @@ function Timeline({ segments, durationMs, positionMs, onSeek }: TimelineProps) {
       <div className="absolute top-0 h-10 w-0.5 -translate-x-1/2 rounded-full bg-ink" style={{ left: percent(positionMs) }} />
       <input
         type="range"
-        aria-label="Position"
+        aria-label={t('editor.position')}
         aria-valuetext={formatClock(positionMs)}
         min={0}
         max={durationMs}

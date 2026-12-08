@@ -7,6 +7,7 @@ import { Dock } from '@/components/dock';
 import { EditableTitle } from '@/components/editable-title';
 import { Notice } from '@/components/notice';
 import { Button } from '@/components/ui/button';
+import { t, type MessageKey } from '@/i18n';
 import { formatClock } from '@/lib/format';
 import { copyText, transcriptText } from '@/lib/sessions';
 import type { RecorderSnapshot } from '@/recording/recorder';
@@ -32,10 +33,10 @@ export function StudioPage() {
       <div data-scroller className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl px-5 pt-6 md:pt-12">
           <header className="mb-7 flex min-h-11 items-center gap-3">
-            {session ? <EditableTitle session={session} /> : <h1 className="flex-1 font-text text-3xl">New recording</h1>}
+            {session ? <EditableTitle session={session} /> : <h1 className="flex-1 font-text text-3xl">{t('setup.heading')}</h1>}
             {transcript.segments.length > 0 && (
               <Button variant="ghost" onClick={() => copyText(transcriptText(transcript.segments))}>
-                <Copy /> Copy
+                <Copy /> {t('common.copy')}
               </Button>
             )}
           </header>
@@ -54,11 +55,9 @@ export function StudioPage() {
 }
 
 function waitingText({ state, mode }: RecorderSnapshot) {
-  if (state === 'FINALIZING') return 'Finishing…';
+  if (state === 'FINALIZING') return t('live.finishing');
   // Sarvam applies the chosen mode to finished sentences only; interim text is always plain transcription.
-  return mode === 'transcribe'
-    ? 'Your words appear here as you speak.'
-    : 'Your words appear here as you speak, first as a draft in the spoken language. Each sentence takes its final form when you pause.';
+  return t(mode === 'transcribe' ? 'live.waiting' : 'live.waitingDraft');
 }
 
 function Problem({ snapshot: { error, transcript, state } }: { snapshot: RecorderSnapshot }) {
@@ -67,15 +66,15 @@ function Problem({ snapshot: { error, transcript, state } }: { snapshot: Recorde
   const savedPart = state === 'FAILED' && transcript.segments.length > 0;
   return (
     <Notice title={title} tone="problem">
-      {advice} {savedPart && 'Everything shown below is saved.'}
+      {advice} {savedPart && t('done.savedBelow')}
     </Notice>
   );
 }
 
-const END_MESSAGES: Partial<Record<StopReason, string>> = {
-  max_duration: 'It reached the maximum length.',
-  usage_limit: 'Today’s recording time is used up.',
-  idle: 'It was paused for too long.',
+const END_MESSAGES: Partial<Record<StopReason, MessageKey>> = {
+  max_duration: 'done.maxLength',
+  usage_limit: 'setup.usedUp',
+  idle: 'done.pausedTooLong',
 };
 
 function Finished({ snapshot }: { snapshot: RecorderSnapshot }) {
@@ -83,23 +82,22 @@ function Finished({ snapshot }: { snapshot: RecorderSnapshot }) {
   const { session, state, transcript, endReason } = snapshot;
   if (!session) return null;
   const hasText = transcript.segments.some((segment) => segment.kind === 'speech');
-  const summary = hasText ? `Saved, ${formatClock(recorder.elapsedMs)}` : 'No speech was detected';
+  const summary = hasText ? t('done.saved', { time: formatClock(recorder.elapsedMs) }) : t('done.noSpeech');
+  const endMessage = endReason && END_MESSAGES[endReason];
   return (
     <Dock>
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-3">
-        <p role="status" className="mr-auto">
-          <span className="text-[17px] font-medium">{state === 'FAILED' && !hasText ? 'Nothing was recorded' : summary}</span>
-          {endReason && END_MESSAGES[endReason] && (
-            <span className="block text-sm text-muted">{END_MESSAGES[endReason]}</span>
-          )}
+        <p role="status" className="me-auto">
+          <span className="text-[17px] font-medium">{state === 'FAILED' && !hasText ? t('done.nothing') : summary}</span>
+          {endMessage && <span className="block text-sm text-muted">{t(endMessage)}</span>}
         </p>
         {hasText && (
           <Button onClick={() => navigate(`/transcripts/${session.id}`)}>
-            <PenLine /> Edit transcript
+            <PenLine /> {t('done.edit')}
           </Button>
         )}
         <Button variant="primary" onClick={() => recorder.reset()}>
-          <Mic /> New recording
+          <Mic /> {t('setup.heading')}
         </Button>
       </div>
     </Dock>

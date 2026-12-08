@@ -87,6 +87,16 @@ not give back the allowance it used.
 - **Audio** is optional and stored in ten-second blocks in PostgreSQL. At a maximum of ten minutes and seven days that is
   small, and it avoids a second storage system with its own permissions and cleanup.
 
+## Interface languages
+
+The texts are one JSON file per language in [`messages/`](../apps/web/src/i18n/messages), loaded when a language is first
+chosen. `t()` is a plain function; the app re-renders from the top when the language changes, so nothing needs a hook or a
+provider. A test fails if a language misses a text or loses a placeholder, and anything missing falls back to English.
+
+Urdu is written from right to left. The layout uses logical properties (`start` and `end` instead of `left` and `right`), so it
+mirrors by itself, and everything a person wrote or said gets `dir="auto"`, because a Hindi transcript does not turn around with
+the menus. Only the audio timeline always runs from left to right.
+
 ## Security and cost
 
 Guests are identified by a random 256-bit cookie, of which only the hash is stored. Every query is limited to the

@@ -1,6 +1,7 @@
 import { segmentText, type ExportFormat, type Segment, type SessionDetail } from '@vaani/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { t } from '@/i18n';
 import { recorder } from '@/recording/use-recorder';
 import { api, exportUrl } from './api.ts';
 
@@ -26,7 +27,7 @@ export function useDeleteSession() {
     onSuccess: (_result, id) => {
       if (recorder.getSnapshot().session?.id === id) recorder.reset();
       queryClient.removeQueries({ queryKey: ['session', id] });
-      toast('Recording deleted');
+      toast(t('delete.done'));
       return queryClient.invalidateQueries({ queryKey: ['sessions'] });
     },
     onError: showError,
@@ -42,9 +43,9 @@ export const transcriptText = (segments: Segment[]) =>
 export async function copyText(text: string) {
   try {
     await navigator.clipboard.writeText(text);
-    toast('Copied');
+    toast(t('common.copied'));
   } catch {
-    toast.error('The browser did not allow copying.');
+    toast.error(t('common.copyDenied'));
   }
 }
 
@@ -52,8 +53,7 @@ export async function copyText(text: string) {
 export async function downloadTranscript(id: string, format: ExportFormat) {
   const response = await fetch(exportUrl(id, format)).catch(() => null);
   if (!response?.ok) {
-    const failure = (await response?.json().catch(() => null)) as { error: { message: string } } | null;
-    toast.error(failure?.error.message ?? 'The download failed. Try again.');
+    toast.error(t('export.failed'));
     return;
   }
   const encodedName = /filename\*=UTF-8''([^;]+)/.exec(response.headers.get('content-disposition') ?? '')?.[1];

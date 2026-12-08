@@ -1,13 +1,14 @@
 import { Link } from 'react-router';
+import { t } from '@/i18n';
 
 export function NotFoundPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-16">
-      <h1 className="text-xl font-semibold tracking-tight">There is nothing at this address</h1>
+      <h1 className="text-xl font-semibold tracking-tight">{t('notFound.title')}</h1>
       <p className="mt-1 text-muted">
-        The transcript may have been deleted.{' '}
+        {t('notFound.about')}{' '}
         <Link to="/history" className="text-action underline underline-offset-2">
-          See all transcripts
+          {t('notFound.link')}
         </Link>
       </p>
     </div>

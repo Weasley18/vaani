@@ -77,9 +77,15 @@
   --color-danger-wash: var(--danger-wash);
   --color-warn: var(--warn);
   --color-warn-wash: var(--warn-wash);
-  /* Anek is the app speaking; Tiro is the person. Both are drawn for Latin and Devanagari together. */
-  --font-sans: 'Anek Latin Variable', 'Anek Devanagari Variable', system-ui, sans-serif;
-  --font-text: 'Tiro Devanagari Hindi', 'Noto Serif', Georgia, serif;
+  /* Anek is the app speaking; Tiro is the person. Each is one family drawn across Indian scripts, with Noto
+     where it has gaps, so a sentence that changes script keeps an even weight. */
+  --font-sans:
+    'Anek Latin Variable', 'Anek Devanagari Variable', 'Anek Bangla Variable', 'Anek Gujarati Variable',
+    'Anek Gurmukhi Variable', 'Anek Kannada Variable', 'Anek Malayalam Variable', 'Anek Odia Variable',
+    'Anek Tamil Variable', 'Anek Telugu Variable', 'Noto Naskh Arabic Variable', system-ui, sans-serif;
+  --font-text:
+    'Tiro Devanagari Hindi', 'Tiro Bangla', 'Tiro Gurmukhi', 'Tiro Kannada', 'Tiro Tamil', 'Tiro Telugu',
+    'Noto Serif Gujarati', 'Noto Serif Malayalam', 'Noto Serif Oriya', 'Noto Nastaliq Urdu', Georgia, serif;
   --ease-out: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 

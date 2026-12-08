@@ -41,7 +41,11 @@ export function LiveTranscript({ transcript }: { transcript: Transcript }) {
               <span className="text-sm text-muted tabular-nums">
                 {segment?.startMs != null && formatClock(segment.startMs)}
               </span>
-              <p className={cn('transcript', segment ? 'animate-settle' : 'voice-caret text-muted')} data-final={segment !== null}>
+              <p
+                dir="auto"
+                className={cn('transcript', segment ? 'animate-settle' : 'voice-caret text-muted')}
+                data-final={segment !== null}
+              >
                 {text}
               </p>
             </div>

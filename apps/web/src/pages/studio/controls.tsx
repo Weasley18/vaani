@@ -1,4 +1,4 @@
-import { MODE_INFO, TRANSCRIPTION_MODES, isLive, type TranscriptionMode } from '@vaani/shared';
+import { TRANSCRIPTION_MODES, isLive, type TranscriptionMode } from '@vaani/shared';
 import { Pause, Play, Square } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Dock } from '@/components/dock';
@@ -6,6 +6,7 @@ import { Elapsed } from '@/components/elapsed';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Waveform } from '@/components/waveform';
+import { modeName, t } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { formatClock } from '@/lib/format';
 import type { RecorderSnapshot } from '@/recording/recorder';
@@ -37,7 +38,7 @@ export function Controls({ snapshot }: { snapshot: RecorderSnapshot }) {
       <Waveform running={running} speaking={speaking} />
       <div className="mt-3 flex items-start justify-between gap-4">
         <Status snapshot={snapshot} />
-        <div className="text-right">
+        <div className="text-end">
           <div className="text-2xl leading-7 font-medium tabular-nums">
             <Elapsed />
           </div>
@@ -47,22 +48,22 @@ export function Controls({ snapshot }: { snapshot: RecorderSnapshot }) {
       <div className="mt-3 flex flex-wrap items-center gap-2.5">
         <Button onClick={togglePause} disabled={!controllable} title="Space" className="min-w-28 justify-center">
           {intent === 'paused' ? <Play /> : <Pause />}
-          {intent === 'paused' ? 'Resume' : 'Pause'}
+          {t(intent === 'paused' ? 'live.resume' : 'live.pause')}
         </Button>
         <Button variant="primary" onClick={() => void recorder.stop()} disabled={!controllable}>
-          <Square className="fill-current" /> Stop and save
+          <Square className="fill-current" /> {t('live.stop')}
         </Button>
         <Select<TranscriptionMode>
-          label="Written as"
+          label={t('mode.label')}
           value={pendingMode ?? mode}
           options={TRANSCRIPTION_MODES.map((value) => ({
             value,
-            label: MODE_INFO[value].label,
-            description: MODE_INFO[value].description,
+            label: modeName(value),
+            description: t(`mode.${value}.about`),
           }))}
           onChange={(next) => recorder.setMode(next)}
           disabled={!controllable}
-          className="sm:ml-auto"
+          className="sm:ms-auto"
         />
       </div>
     </Dock>
@@ -80,7 +81,7 @@ function Status({ snapshot }: { snapshot: RecorderSnapshot }) {
         {label}
       </div>
       <p className={cn('mt-0.5 min-h-5 text-sm tabular-nums', deadMicrophone ? 'text-voice' : 'text-muted')}>
-        {deadMicrophone ? 'No sound is coming in. Check which microphone is selected, and that it is not muted.' : detail}
+        {deadMicrophone ? t('live.noSound') : detail}
       </p>
     </div>
   );
@@ -89,22 +90,23 @@ function Status({ snapshot }: { snapshot: RecorderSnapshot }) {
 function describeStatus({ state, speaking, outage, intent, pendingMode, roundTripMs }: RecorderSnapshot) {
   switch (state) {
     case 'CONNECTING':
-      return { label: 'Connecting…', detail: 'You can start speaking.' };
+      return { label: t('live.connecting'), detail: t('live.canSpeak') };
     case 'PAUSED':
-      return { label: 'Paused', detail: 'The microphone is off.' };
+      return { label: t('live.paused'), detail: t('live.microphoneOff') };
     case 'RECONNECTING': {
-      const label = outage === 'engine' ? 'Reconnecting to the speech engine' : 'Connection lost, reconnecting';
-      const kept = 'Up to a minute of audio is held and will be transcribed when it is back.';
-      return { label, detail: intent === 'recording' ? `Still recording. ${kept}` : kept };
+      const label = t(outage === 'engine' ? 'live.lostEngine' : 'live.lostNetwork');
+      return { label, detail: intent === 'recording' ? `${t('live.stillRecording')} ${t('live.held')}` : t('live.held') };
     }
     case 'FINALIZING':
-      return { label: 'Finishing the last words…', detail: '' };
+      return { label: t('live.finishing'), detail: '' };
     default:
       return {
-        label: speaking ? 'Hearing you' : 'Listening',
+        label: t(speaking ? 'live.hearing' : 'live.listening'),
         detail: pendingMode
-          ? `${MODE_INFO[pendingMode].label} starts with the next sentence.`
-          : `Connected${roundTripMs === null ? '' : `, ${roundTripMs} ms to the server`}`,
+          ? t('live.modeNext', { mode: modeName(pendingMode) })
+          : roundTripMs === null
+            ? t('live.connected')
+            : t('live.connectedIn', { ms: roundTripMs }),
       };
   }
 }
@@ -132,5 +134,5 @@ function EndingSoon({ maxDurationMs }: { maxDurationMs: number | null }) {
     return () => clearInterval(timer);
   }, [maxDurationMs]);
   if (!soon || maxDurationMs === null) return null;
-  return <p className="text-sm text-voice tabular-nums">Stops at {formatClock(maxDurationMs)}</p>;
+  return <p className="text-sm text-voice tabular-nums">{t('live.stopsAt', { time: formatClock(maxDurationMs) })}</p>;
 }

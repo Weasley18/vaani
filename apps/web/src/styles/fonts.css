@@ -1,0 +1,25 @@
+/* Every file covers one script and is downloaded only when text on the page needs it. */
+@import '@fontsource-variable/anek-latin/wght.css';
+@import '@fontsource-variable/anek-devanagari/wght.css';
+@import '@fontsource-variable/anek-bangla/wght.css';
+@import '@fontsource-variable/anek-gujarati/wght.css';
+@import '@fontsource-variable/anek-gurmukhi/wght.css';
+@import '@fontsource-variable/anek-kannada/wght.css';
+@import '@fontsource-variable/anek-malayalam/wght.css';
+@import '@fontsource-variable/anek-odia/wght.css';
+@import '@fontsource-variable/anek-tamil/wght.css';
+@import '@fontsource-variable/anek-telugu/wght.css';
+@import '@fontsource-variable/noto-naskh-arabic/wght.css';
+
+@import '@fontsource/tiro-devanagari-hindi/latin-400.css';
+@import '@fontsource/tiro-devanagari-hindi/latin-ext-400.css';
+@import '@fontsource/tiro-devanagari-hindi/devanagari-400.css';
+@import '@fontsource/tiro-bangla/bengali-400.css';
+@import '@fontsource/tiro-gurmukhi/gurmukhi-400.css';
+@import '@fontsource/tiro-kannada/kannada-400.css';
+@import '@fontsource/tiro-tamil/tamil-400.css';
+@import '@fontsource/tiro-telugu/telugu-400.css';
+@import '@fontsource/noto-serif-gujarati/gujarati-400.css';
+@import '@fontsource/noto-serif-malayalam/malayalam-400.css';
+@import '@fontsource/noto-serif-oriya/oriya-400.css';
+@import '@fontsource/noto-nastaliq-urdu/arabic-400.css';

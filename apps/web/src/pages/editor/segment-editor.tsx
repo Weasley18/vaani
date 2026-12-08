@@ -1,6 +1,7 @@
-import { languageName, type Segment } from '@vaani/shared';
+import type { Segment } from '@vaani/shared';
 import { Copy, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { t } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { formatClock } from '@/lib/format';
 import { copyText } from '@/lib/sessions';
@@ -30,7 +31,7 @@ export function SegmentEditor({ segment, text, playing, readOnly, onChange, onBl
         <button
           type="button"
           onClick={() => onSeek(segment.startMs!)}
-          aria-label={`Play from ${time}`}
+          aria-label={t('editor.playFrom', { time })}
           className="justify-self-start rounded-sm text-sm text-action tabular-nums hover:underline"
         >
           {time}
@@ -39,10 +40,11 @@ export function SegmentEditor({ segment, text, playing, readOnly, onChange, onBl
         <span className="text-sm text-muted tabular-nums">{time}</span>
       )}
       <div className="min-w-0">
-        <div className="autogrow transcript" data-value={text}>
+        <div dir="auto" className="autogrow transcript" data-value={text}>
           <textarea
             rows={1}
-            aria-label={time ? `Text at ${time}` : 'Text'}
+            aria-label={t('editor.textAt', { time: time ?? '' })}
+            dir="auto"
             value={text}
             readOnly={readOnly}
             maxLength={10_000}
@@ -53,24 +55,24 @@ export function SegmentEditor({ segment, text, playing, readOnly, onChange, onBl
         </div>
         {segment.sourceText && (
           <p className="font-text text-[15px] text-muted">
-            <span className="font-sans text-sm">Live draft{segment.language && ` in ${languageName(segment.language)}`}: </span>
-            {segment.sourceText}
+            <span className="font-sans text-sm">{t('editor.liveDraft')} </span>
+            <bdi>{segment.sourceText}</bdi>
           </p>
         )}
       </div>
-      <div className="col-start-2 -ml-2.5 flex transition-opacity duration-150 max-sm:hidden max-sm:group-focus-within:flex sm:col-start-3 sm:ml-2 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+      <div className="col-start-2 -ms-2.5 flex transition-opacity duration-150 max-sm:hidden max-sm:group-focus-within:flex sm:col-start-3 sm:ms-2 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
         {edited && !readOnly && (
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Undo edits to this segment"
-            title={`Back to: ${segment.originalText}`}
+            aria-label={t('editor.undo')}
+            title={segment.originalText}
             onClick={() => onChange(segment.originalText)}
           >
             <RotateCcw />
           </Button>
         )}
-        <Button variant="ghost" size="icon" aria-label="Copy this segment" onClick={() => copyText(text)}>
+        <Button variant="ghost" size="icon" aria-label={t('editor.copySegment')} onClick={() => copyText(text)}>
           <Copy />
         </Button>
       </div>

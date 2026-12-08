@@ -1,8 +1,9 @@
 import { isLive } from '@vaani/shared';
 import { useQuery } from '@tanstack/react-query';
-import { Gauge, List, Mic, Moon, Sun } from 'lucide-react';
+import { Gauge, Languages, List, Mic, Moon, Sun } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
+import { NATIVE_NAMES, alternativeLanguage, showInterfaceIn, t } from '@/i18n';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { useTheme } from '@/lib/theme';
@@ -12,22 +13,23 @@ import { Mark } from './mark.tsx';
 import { Button } from './ui/button.tsx';
 
 const SECTIONS = [
-  { to: '/', label: 'Studio', icon: Mic },
-  { to: '/history', label: 'History', icon: List },
-  { to: '/performance', label: 'Performance', icon: Gauge },
-];
+  { to: '/', label: 'nav.studio', icon: Mic },
+  { to: '/history', label: 'nav.history', icon: List },
+  { to: '/performance', label: 'nav.performance', icon: Gauge },
+] as const;
 
 /** A dark frame that stays put, and a sheet of paper in it where the work happens. */
 export function Shell({ children }: { children: ReactNode }) {
   const { dark, toggle } = useTheme();
   const { pathname } = useLocation();
+  const alternative = alternativeLanguage();
   return (
     <div className="flex h-dvh flex-col bg-frame md:flex-row">
       <a
         href="#content"
-        className="sr-only rounded-lg bg-action px-3 py-2 text-on-action focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"
+        className="sr-only rounded-lg bg-action px-3 py-2 text-on-action focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-50"
       >
-        Skip to content
+        {t('nav.skip')}
       </a>
       <aside
         data-surface="ink"
@@ -37,7 +39,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <Mark className="size-6 text-voice" />
           Vaani
         </Link>
-        <nav aria-label="Main" className="flex flex-1 md:mt-6 md:flex-none md:flex-col md:gap-0.5">
+        <nav aria-label={t('nav.main')} className="flex flex-1 md:mt-6 md:flex-none md:flex-col md:gap-0.5">
           {SECTIONS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -52,7 +54,7 @@ export function Shell({ children }: { children: ReactNode }) {
               {({ isActive }) => (
                 <>
                   <Icon className={cn('size-5 md:size-4', isActive && 'text-voice')} />
-                  {label}
+                  {t(label)}
                   {to === '/' && <LiveMarker hideOnPhone={isActive} />}
                 </>
               )}
@@ -60,26 +62,26 @@ export function Shell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <RecentTranscripts />
-        <div className="hidden md:mt-auto md:block">
-          <Button variant="ghost" onClick={toggle} className="-ml-1 font-normal">
-            {dark ? <Sun /> : <Moon />}
-            {dark ? 'Light theme' : 'Dark theme'}
-          </Button>
+        <div className="flex items-center md:mt-auto md:flex-col md:items-start">
+          {alternative && alternative !== 'auto' && (
+            <PreferenceButton
+              icon={<Languages />}
+              label={NATIVE_NAMES[alternative]}
+              lang={alternative}
+              onClick={() => void showInterfaceIn(alternative)}
+            />
+          )}
+          <PreferenceButton
+            icon={dark ? <Sun /> : <Moon />}
+            label={t(dark ? 'theme.light' : 'theme.dark')}
+            onClick={toggle}
+          />
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={toggle}
-          aria-label={dark ? 'Light theme' : 'Dark theme'}
-          className="m-1.5 self-center md:hidden"
-        >
-          {dark ? <Sun /> : <Moon />}
-        </Button>
       </aside>
       <main
         id="content"
         tabIndex={-1}
-        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-b-2xl bg-sheet outline-none md:my-2 md:mr-2 md:rounded-2xl"
+        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-b-2xl bg-sheet outline-none md:my-2 md:me-2 md:rounded-2xl"
       >
         <div key={pathname} className="animate-enter flex min-h-0 flex-1 flex-col">
           {children}
@@ -89,6 +91,27 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
+interface PreferenceButtonProps {
+  icon: ReactNode;
+  label: string;
+  lang?: string;
+  onClick(): void;
+}
+
+/** Labelled in the sidebar, an icon on a phone. */
+const PreferenceButton = ({ icon, label, lang, onClick }: PreferenceButtonProps) => (
+  <Button
+    variant="ghost"
+    onClick={onClick}
+    aria-label={label}
+    lang={lang}
+    className="font-normal max-md:size-11 max-md:justify-center max-md:px-0 md:-ms-1"
+  >
+    {icon}
+    <span className="max-md:hidden">{label}</span>
+  </Button>
+);
+
 /** A recording keeps running on other pages, so it has to be visible from them. */
 function LiveMarker({ hideOnPhone }: { hideOnPhone: boolean }) {
   const { state, intent } = useRecorder();
@@ -96,7 +119,7 @@ function LiveMarker({ hideOnPhone }: { hideOnPhone: boolean }) {
   return (
     <span
       className={cn(
-        'tabular-nums max-md:absolute max-md:top-1 max-md:left-[calc(50%+0.75rem)] md:ml-auto md:text-sm',
+        'tabular-nums max-md:absolute max-md:top-1 max-md:start-[calc(50%+0.75rem)] md:ms-auto md:text-sm',
         intent === 'recording' ? 'text-voice' : 'text-muted',
         hideOnPhone && 'max-md:hidden',
       )}
@@ -115,7 +138,7 @@ function RecentTranscripts() {
   return (
     <nav aria-labelledby="recent-heading" className="mt-8 hidden min-h-0 flex-col md:flex">
       <h2 id="recent-heading" className="px-2.5 text-sm text-muted">
-        Transcripts
+        {t('nav.transcripts')}
       </h2>
       <div className="mt-1.5 flex min-h-0 flex-col gap-0.5 overflow-y-auto">
         {recent.data.items.map((session) => (
@@ -129,7 +152,7 @@ function RecentTranscripts() {
               )
             }
           >
-            {session.title}
+            <span dir="auto">{session.title}</span>
           </NavLink>
         ))}
       </div>

@@ -1,5 +1,6 @@
 import type { SessionSummary } from '@vaani/shared';
 import { useRef, useState } from 'react';
+import { t } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { useRenameSession } from '@/lib/sessions';
 
@@ -19,7 +20,8 @@ export function EditableTitle({ session, className }: { session: SessionSummary;
   return (
     <h1 className={cn('min-w-0 flex-1 font-text text-3xl leading-snug', className)}>
       <input
-        aria-label="Title"
+        aria-label={t('common.title')}
+        dir="auto"
         value={draft ?? session.title}
         maxLength={200}
         onChange={(event) => setDraft(event.target.value)}

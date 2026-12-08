@@ -21,6 +21,9 @@ either broken English or every English word spelled in Devanagari. Vaani keeps t
 - **History.** Search in Hindi or English, filter, sort, rename, download and delete.
 - **Editor.** Edits save themselves. The engine's original text is always kept, and any earlier version can be viewed
   and restored. Export as text, subtitles or JSON. If you chose to keep the audio, click a sentence to hear it.
+- **In your language.** Choosing the language you speak also changes the interface and the sample sentence, on every
+  screen. 13 Indian languages are translated, including Urdu with a right-to-left layout, and one click goes back to
+  English.
 - **Performance.** Latency and reliability of your own recordings, and the results of the benchmark below.
 
 | Editor | Performance |
@@ -115,6 +118,9 @@ this with `GLOBAL_DAILY_MINUTES` and `GLOBAL_MONTHLY_MINUTES`.
 
 - **Speech is transcribed by Sarvam's hosted API.** A self-hosted Whisper was tried and left out: on an Apple M4,
   `small` misspelled common Hindi words, and `large-v3-turbo` took about 11 seconds per pass on the CPU.
+- **Translations are machine-made.** The interface texts come from Sarvam's and Google's language models, with
+  corrections by hand, and have not been reviewed by native speakers. For the nine other languages Sarvam can
+  transcribe, the menus stay in English.
 - **Interim text is a draft.** Sarvam applies the chosen mode to finished sentences only. With the default language, English
   appears in Devanagari until the sentence ends.
 - **An outage longer than a minute loses audio.** The missing stretch is marked in the transcript.

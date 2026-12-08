@@ -1,24 +1,21 @@
 import type { ExportFormat, SessionSummary } from '@vaani/shared';
 import { useState } from 'react';
+import { t } from '@/i18n';
 import { downloadTranscript, useDeleteSession, useRenameSession } from '@/lib/sessions';
 import { Button } from './ui/button.tsx';
 import { Dialog, DialogClose } from './ui/dialog.tsx';
 import { MenuItem } from './ui/menu.tsx';
 
-const FORMATS: Array<{ format: ExportFormat; label: string }> = [
-  { format: 'txt', label: 'Text (.txt)' },
-  { format: 'srt', label: 'Subtitles (.srt)' },
-  { format: 'json', label: 'Data (.json)' },
-];
+const FORMATS = ['txt', 'srt', 'json'] as const satisfies ExportFormat[];
 
 export function DownloadItems({ sessionId, disabled = [] }: { sessionId: string; disabled?: ExportFormat[] }) {
-  return FORMATS.map(({ format, label }) => (
+  return FORMATS.map((format) => (
     <MenuItem
       key={format}
       disabled={disabled.includes(format)}
       onSelect={() => void downloadTranscript(sessionId, format)}
     >
-      {label}
+      {t(`export.${format}`)}
     </MenuItem>
   ));
 }
@@ -35,12 +32,12 @@ export function DeleteDialog({ session, open, onOpenChange, onDeleted }: Session
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title={`Delete “${session.title}”?`}
-      description={`The transcript${session.hasAudio ? ', its audio' : ''} and its edit history will be removed. This cannot be undone.`}
+      title={t('delete.title', { title: session.title })}
+      description={t('delete.about')}
     >
       <div className="flex justify-end gap-2">
         <DialogClose asChild>
-          <Button>Cancel</Button>
+          <Button>{t('common.cancel')}</Button>
         </DialogClose>
         <Button
           variant="danger"
@@ -54,7 +51,7 @@ export function DeleteDialog({ session, open, onOpenChange, onDeleted }: Session
             })
           }
         >
-          Delete
+          {t('common.delete')}
         </Button>
       </div>
     </Dialog>
@@ -65,7 +62,7 @@ export function RenameDialog({ session, open, onOpenChange }: SessionDialogProps
   const rename = useRenameSession();
   const [title, setTitle] = useState(session.title);
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title="Rename recording">
+    <Dialog open={open} onOpenChange={onOpenChange} title={t('rename.title')}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -73,7 +70,8 @@ export function RenameDialog({ session, open, onOpenChange }: SessionDialogProps
         }}
       >
         <input
-          aria-label="Title"
+          aria-label={t('common.title')}
+          dir="auto"
           value={title}
           maxLength={200}
           onChange={(event) => setTitle(event.target.value)}
@@ -82,10 +80,10 @@ export function RenameDialog({ session, open, onOpenChange }: SessionDialogProps
         />
         <div className="mt-5 flex justify-end gap-2">
           <DialogClose asChild>
-            <Button>Cancel</Button>
+            <Button>{t('common.cancel')}</Button>
           </DialogClose>
           <Button type="submit" variant="primary" disabled={!title.trim() || rename.isPending}>
-            Rename
+            {t('common.rename')}
           </Button>
         </div>
       </form>
