@@ -58,7 +58,7 @@ function YourRecordings() {
             {totals.estimatedCostInr.toFixed(2)}.{' '}
             {latency.map(
               ({ model, firstPartialP50Ms, firstPartialP95Ms, finalizationP50Ms, finalizationP95Ms }) =>
-                `With ${model}, the first words typically appear ${ms(firstPartialP50Ms)} after you start speaking (95% within ${ms(firstPartialP95Ms)}), and final text ${ms(finalizationP50Ms)} after the end of a sentence is detected (95% within ${ms(finalizationP95Ms)}).`,
+                `With ${model}, the first words typically appear ${ms(firstPartialP50Ms)} after speech is detected (95% within ${ms(firstPartialP95Ms)}), and final text ${ms(finalizationP50Ms)} after its end is detected (95% within ${ms(finalizationP95Ms)}).`,
             )}
           </p>
           <Table head={['Recording', 'Length', 'First words', 'Final text', 'Reconnects', 'Lost audio']}>

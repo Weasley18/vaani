@@ -1,0 +1,120 @@
+# Vaani
+
+Live speech-to-text for the way people in India speak, with Hindi and English in the same sentence. Words appear
+while you talk, every sentence is saved as it is finished, and the transcript can be searched, edited and exported.
+
+![Recording in the studio: finished sentences in black, the sentence being spoken in grey](docs/images/studio.png)
+
+## Why
+
+Most transcription tools make you pick one language. Say "Aaj hum backend architecture discuss karenge" and you get
+either broken English or every English word spelled in Devanagari. Vaani keeps the mix:
+`आज हम backend architecture discuss करेंगे।`
+
+## What it does
+
+- **Studio.** Live transcript, waveform, pause and resume. Five ways of writing it down: code-mixed, original script,
+  romanized, English translation and verbatim. The mode can be changed during a recording.
+- **History.** Search in Hindi or English, filter, sort, rename, download and delete.
+- **Editor.** Edits save themselves. The engine's original text is always kept, and any earlier version can be viewed
+  and restored. Export as text, subtitles or JSON. If you chose to keep the audio, click a sentence to hear it.
+- **Performance.** Latency and reliability of your own recordings, and the results of the benchmark below.
+
+| Editor | Performance |
+| --- | --- |
+| ![Transcript editor with audio playback](docs/images/editor.png) | ![Measured latency and benchmark results](docs/images/performance.png) |
+
+## How it works
+
+```mermaid
+flowchart LR
+  mic[Microphone] --> worklet[AudioWorklet<br>resample to 16 kHz PCM]
+  worklet --> outbox[Outbox<br>up to 60 s]
+  outbox -- "WebSocket, binary" --> session[Live session<br>buffer, ordering, limits]
+  session -- "WebSocket" --> sarvam[Sarvam Saaras v4]
+  sarvam -- "interim and final text" --> session
+  session -- "save, then show" --> db[(PostgreSQL)]
+  session -- events --> ui[Live transcript]
+  ui <-- REST --> db
+```
+
+One Node.js process serves the REST API, the WebSocket and the built React app, so there is a single origin, no CORS
+and nothing to keep in sync. React, Vite and Tailwind in the browser; Fastify, `ws` and Drizzle on the server.
+
+The part worth reading about is what happens when something breaks in the middle of a sentence. That, and how audio,
+partial results and duplicates are handled, is in **[docs/design.md](docs/design.md)**. The REST and WebSocket
+interfaces are in **[docs/api.md](docs/api.md)**.
+
+## Run it
+
+You need Node 22.18 or newer, pnpm, Docker and a [Sarvam API key](https://dashboard.sarvam.ai) (new accounts get ₹100
+of credit, about three hours of audio).
+
+```sh
+cp .env.example .env        # then add your SARVAM_API_KEY
+pnpm install
+pnpm db:up                  # PostgreSQL in Docker, on port 5445
+pnpm dev                    # http://localhost:5173
+```
+
+Or run the production container: `docker compose up --build`, then open http://localhost:4000.
+
+Every setting is listed in [.env.example](.env.example).
+
+## Tests
+
+```sh
+pnpm typecheck
+pnpm test                                # needs pnpm db:up
+pnpm exec playwright install chromium    # once
+pnpm test:e2e
+```
+
+None of these call Sarvam. They run the real client code against a stand-in server that speaks Sarvam's protocol and
+copies what the live API was observed to do, including dropped connections and refused keys.
+
+## Benchmark
+
+29 short clips of human speech, streamed to `saaras:v4` at speaking speed on 8 December 2026. Run it with `pnpm evaluate`;
+dataset, scoring and limits are described in [evaluation/README.md](evaluation/README.md).
+
+| Speech | Words | Word error rate | Character error rate | First text | Final text |
+| --- | --- | --- | --- | --- | --- |
+| Hindi and English mixed | 230 | 5.7% | 2.8% | 508 ms | 86 ms |
+| Mixed, with background noise | 230 | 6.1% | 2.6% | 588 ms | 85 ms |
+| English | 124 | 5.7% | 4.2% | 500 ms | 98 ms |
+| Hindi | 81 | 6.2% | 1.3% | 593 ms | 105 ms |
+
+First text is counted from when speech is detected, and final text from when its end is detected, which takes a
+second of silence. The sample is small: one more error in the mixed group would add 0.4 points.
+
+Two decisions came out of it:
+
+- **The default language is Hindi, not automatic detection.** It was as good or better for every kind of speech, English
+  included. Detection sometimes settled on English and wrote Hindi in Latin letters.
+- **Audio is sent in 100 ms chunks.** 40, 100 and 500 ms made no practical difference to latency, because Sarvam sends
+  interim text about once a second whatever the chunk size.
+
+## Deploy
+
+[render.yaml](render.yaml) describes a free Render web service built from the Dockerfile. Any host that runs a container
+and allows WebSockets will do.
+
+1. Create a PostgreSQL 16 database, for example on [Neon](https://neon.tech), and copy its connection string.
+2. In Render, choose New, then Blueprint, and select this repository. Enter `DATABASE_URL` and `SARVAM_API_KEY`.
+3. Open the site over HTTPS, which browsers require for microphone access. Migrations run at startup.
+4. Check `remoteAddress` in the logs. If it is not your own address, adjust `TRUSTED_PROXY_HOPS`.
+
+A public demo can spend at most 30 minutes of audio a day and 150 in 30 days (about ₹15 and ₹74), whoever uses it. Change
+this with `GLOBAL_DAILY_MINUTES` and `GLOBAL_MONTHLY_MINUTES`.
+
+## Known limits
+
+- **Speech is transcribed by Sarvam's hosted API.** A self-hosted Whisper was tried and left out: on an Apple M4,
+  `small` misspelled common Hindi words, and `large-v3-turbo` took about 11 seconds per pass on the CPU.
+- **Interim text is a draft.** Sarvam applies the chosen mode to finished sentences only. With the default language, English
+  appears in Devanagari until the sentence ends.
+- **An outage longer than a minute loses audio.** The missing stretch is marked in the transcript.
+- **One server instance.** Live recordings are held in memory. They survive a restart, but running several instances
+  would need each browser to return to the same one.
+- **Guests only.** A transcript belongs to the browser that made it. Clearing cookies loses access.
