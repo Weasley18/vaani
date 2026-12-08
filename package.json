@@ -10,13 +10,15 @@
     "dev": "pnpm --parallel --filter @vaani/server --filter @vaani/web dev",
     "build": "pnpm --filter @vaani/web build",
     "start": "pnpm --filter @vaani/server start",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "pnpm -r typecheck && tsc -p e2e",
     "test": "vitest run",
     "db:up": "docker compose up -d --wait db",
     "db:generate": "pnpm --filter @vaani/server db:generate",
-    "db:migrate": "pnpm --filter @vaani/server db:migrate"
+    "db:migrate": "pnpm --filter @vaani/server db:migrate",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
     "@types/node": "^22.20.7",
     "typescript": "^7.0.2",
