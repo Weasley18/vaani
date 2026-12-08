@@ -50,6 +50,11 @@ export class TranscriptAssembler {
     return this.open.size > 0;
   }
 
+  /** Interim text exists that no final has replaced. */
+  get hasUnfinishedText() {
+    return [...this.open.values()].some((segment) => segment.draft !== '');
+  }
+
   allocateSeq() {
     return this.nextSeq++;
   }

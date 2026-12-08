@@ -87,6 +87,5 @@ export function createRecordingStore(db: Database) {
         .where(and(eq(sessions.status, 'created'), lt(sessions.createdAt, sql`now() - interval '1 hour'`)));
       return interrupted.length;
     },
-
   };
 }

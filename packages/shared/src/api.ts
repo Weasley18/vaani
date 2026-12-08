@@ -86,6 +86,20 @@ export interface Segment {
 export const segmentText = (segment: Pick<Segment, 'originalText' | 'editedText'>) =>
   segment.editedText ?? segment.originalText;
 
+/**
+ * Speech is ordered by sequence number. A gap is noticed as soon as audio goes missing, often before the
+ * speech ahead of it has been transcribed, so it is placed by time instead.
+ */
+export function orderSegments<T extends Pick<Segment, 'seq' | 'kind' | 'startMs'>>(segments: readonly T[]): T[] {
+  const ordered = segments.filter((segment) => segment.kind === 'speech').sort((a, b) => a.seq - b.seq);
+  const gaps = segments.filter((segment) => segment.kind === 'gap').sort((a, b) => a.startMs! - b.startMs!);
+  for (const gap of gaps) {
+    const next = ordered.findIndex((segment) => segment.startMs !== null && segment.startMs >= gap.startMs!);
+    ordered.splice(next === -1 ? ordered.length : next, 0, gap);
+  }
+  return ordered;
+}
+
 export interface SessionDetail extends SessionSummary {
   segments: Segment[];
 }

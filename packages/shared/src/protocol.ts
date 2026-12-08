@@ -29,7 +29,7 @@ export const LIVE_ERROR_CODES = [
 ] as const;
 export type LiveErrorCode = (typeof LIVE_ERROR_CODES)[number];
 
-export type StopReason = 'user' | 'max_duration' | 'usage_limit' | 'client_lost' | 'shutdown';
+export type StopReason = 'user' | 'max_duration' | 'usage_limit' | 'idle' | 'client_lost' | 'shutdown';
 
 export type ServerMessage =
   | {
@@ -39,7 +39,8 @@ export type ServerMessage =
       /** First audio chunk the server still needs; the browser resends from here after a reconnect. */
       nextAudioSeq: number;
       segments: Segment[];
-      allowanceMs: number;
+      /** The server ends the recording when it reaches this length. */
+      maxDurationMs: number;
     }
   /** `committed` audio is transcribed and stored, so the browser can stop holding on to it. */
   | { type: 'audio.received'; received: number; committed: number }
