@@ -1,31 +1,32 @@
 export const TRANSCRIPTION_MODES = ['codemix', 'transcribe', 'translit', 'translate', 'verbatim'] as const;
 export type TranscriptionMode = (typeof TRANSCRIPTION_MODES)[number];
 
+/** The examples are what Saaras v4 wrote for one and the same recording. */
 export const MODE_INFO: Record<TranscriptionMode, { label: string; description: string; example: string }> = {
   codemix: {
     label: 'Code-mixed',
     description: 'English words in English, Indian-language words in their own script',
-    example: 'मेरा phone number है',
+    example: 'कल की meeting 5 बजे है, please time पर आना।',
   },
   transcribe: {
     label: 'Original',
     description: 'Everything in the script of the spoken language',
-    example: 'मेरा फोन नंबर है',
+    example: 'कल की मीटिंग 5 बजे है, प्लीज़ टाइम पर आना।',
   },
   translit: {
     label: 'Romanized',
-    description: 'Hinglish, in Latin letters',
-    example: 'mera phone number hai',
+    description: 'Hinglish, all in Latin letters',
+    example: 'Kal ki meeting paanch baje hai, please time par aana.',
   },
   translate: {
     label: 'English translation',
-    description: 'Translated to English as you speak',
-    example: 'My phone number is',
+    description: 'Translated to English, sentence by sentence',
+    example: 'Tomorrow’s meeting is at 5:00 PM, please come on time.',
   },
   verbatim: {
     label: 'Verbatim',
-    description: 'Word for word, with fillers and spoken-out numbers',
-    example: 'मेरा फोन नंबर है नौ आठ चार',
+    description: 'Word for word, with numbers written as they were said',
+    example: 'कल की मीटिंग पाँच बजे है, प्लीज़ टाइम पर आना।',
   },
 };
 

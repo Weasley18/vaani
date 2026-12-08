@@ -3,7 +3,7 @@
 Live speech-to-text for the way people in India speak, with Hindi and English in the same sentence. Words appear
 while you talk, every sentence is saved as it is finished, and the transcript can be searched, edited and exported.
 
-![Recording in the studio: finished sentences in black, the sentence being spoken in grey](docs/images/studio.png)
+![Recording in the studio: finished sentences, the one being spoken in grey, and the live waveform](docs/images/studio.png)
 
 ## Why
 
@@ -15,6 +15,9 @@ either broken English or every English word spelled in Devanagari. Vaani keeps t
 
 - **Studio.** Live transcript, waveform, pause and resume. Five ways of writing it down: code-mixed, original script,
   romanized, English translation and verbatim. The mode can be changed during a recording.
+
+  ![One sentence, shown in the writing mode that is selected](docs/images/modes.png)
+
 - **History.** Search in Hindi or English, filter, sort, rename, download and delete.
 - **Editor.** Edits save themselves. The engine's original text is always kept, and any earlier version can be viewed
   and restored. Export as text, subtitles or JSON. If you chose to keep the audio, click a sentence to hear it.

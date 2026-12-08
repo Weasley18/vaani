@@ -151,8 +151,8 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByText('1 recording')).toBeVisible();
     await check();
     await page.getByRole('link', { name: 'Performance' }).click();
-    await expect(page.getByRole('heading', { name: 'Benchmark' })).toBeVisible();
-    await expect(page.getByRole('cell', { name: /^Recording,/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Words it gets wrong' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: /^Recording, .*M/ })).toBeVisible();
     await check();
   });
 }

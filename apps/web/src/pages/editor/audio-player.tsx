@@ -1,8 +1,11 @@
+import type { Segment } from '@vaani/shared';
 import { Pause, Play } from 'lucide-react';
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { toast } from 'sonner';
+import { Dock } from '@/components/dock';
 import { Button } from '@/components/ui/button';
 import { audioUrl } from '@/lib/api';
+import { cn } from '@/lib/cn';
 import { formatClock } from '@/lib/format';
 
 export interface PlayerHandle {
@@ -13,10 +16,11 @@ interface AudioPlayerProps {
   ref: Ref<PlayerHandle>;
   sessionId: string;
   durationMs: number;
+  segments: Segment[];
   onProgress(ms: number | null): void;
 }
 
-export function AudioPlayer({ ref, sessionId, durationMs, onProgress }: AudioPlayerProps) {
+export function AudioPlayer({ ref, sessionId, durationMs, segments, onProgress }: AudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [positionMs, setPositionMs] = useState(0);
@@ -49,38 +53,75 @@ export function AudioPlayer({ ref, sessionId, durationMs, onProgress }: AudioPla
   }, [playing, onProgress]);
 
   return (
-    <div className="border-t border-line bg-sheet">
-      <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-5 py-3">
-        <audio
-          ref={audioRef}
-          src={audioUrl(sessionId)}
-          preload="metadata"
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-        />
+    <Dock>
+      <audio
+        ref={audioRef}
+        src={audioUrl(sessionId)}
+        preload="metadata"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      />
+      <div className="flex items-center gap-4">
         <Button
           variant="primary"
           size="icon"
           aria-label={playing ? 'Pause' : 'Play'}
           onClick={() => (playing ? audioRef.current!.pause() : void play())}
+          className="size-11"
         >
           {playing ? <Pause className="fill-current" /> : <Play className="fill-current" />}
         </Button>
-        <input
-          type="range"
-          aria-label="Position"
-          aria-valuetext={formatClock(positionMs)}
-          min={0}
-          max={durationMs}
-          step={100}
-          value={positionMs}
-          onChange={(event) => seek(Number(event.target.value))}
-          className="min-w-0 flex-1 accent-blue"
-        />
-        <span className="text-sm text-pencil tabular-nums">
-          {formatClock(positionMs)} / {formatClock(durationMs)}
+        <Timeline segments={segments} durationMs={durationMs} positionMs={positionMs} onSeek={seek} />
+        <span className="shrink-0 text-right tabular-nums">
+          {formatClock(positionMs)}
+          <span className="block text-sm text-muted">{formatClock(durationMs)}</span>
         </span>
       </div>
+    </Dock>
+  );
+}
+
+interface TimelineProps {
+  segments: Segment[];
+  durationMs: number;
+  positionMs: number;
+  onSeek(ms: number): void;
+}
+
+/** Every sentence hangs from the line where it was spoken, so pauses and missing audio can be seen. */
+function Timeline({ segments, durationMs, positionMs, onSeek }: TimelineProps) {
+  const percent = (ms: number) => `${Math.min(100, (ms / durationMs) * 100)}%`;
+  return (
+    <div className="relative h-11 min-w-0 flex-1 rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-action">
+      {segments.map(({ id, kind, startMs, endMs }) => {
+        if (startMs === null || endMs === null) return null;
+        const reached = positionMs >= startMs;
+        const current = reached && positionMs < endMs;
+        return (
+          <div
+            key={id}
+            className={cn(
+              'absolute top-1.5 h-6 rounded-b-md border-r-2 border-frame transition-colors duration-150',
+              kind === 'gap' && 'border border-t-0 border-dashed border-muted',
+              kind === 'speech' && (current ? 'bg-voice' : reached ? 'bg-voice/55' : 'bg-raised'),
+            )}
+            style={{ left: percent(startMs), width: percent(endMs - startMs) }}
+          />
+        );
+      })}
+      <div className="absolute inset-x-0 top-1.5 h-0.5 rounded-full bg-muted" />
+      <div className="absolute top-0 h-10 w-0.5 -translate-x-1/2 rounded-full bg-ink" style={{ left: percent(positionMs) }} />
+      <input
+        type="range"
+        aria-label="Position"
+        aria-valuetext={formatClock(positionMs)}
+        min={0}
+        max={durationMs}
+        step={100}
+        value={positionMs}
+        onChange={(event) => onSeek(Number(event.target.value))}
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
+      />
     </div>
   );
 }

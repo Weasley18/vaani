@@ -2,12 +2,13 @@ import { isLive } from '@vaani/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Gauge, List, Mic, Moon, Sun } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { useTheme } from '@/lib/theme';
 import { useRecorder } from '@/recording/use-recorder';
 import { Elapsed } from './elapsed.tsx';
+import { Mark } from './mark.tsx';
 import { Button } from './ui/button.tsx';
 
 const SECTIONS = [
@@ -16,35 +17,41 @@ const SECTIONS = [
   { to: '/performance', label: 'Performance', icon: Gauge },
 ];
 
+/** A dark frame that stays put, and a sheet of paper in it where the work happens. */
 export function Shell({ children }: { children: ReactNode }) {
   const { dark, toggle } = useTheme();
+  const { pathname } = useLocation();
   return (
-    <div className="flex h-dvh flex-col md:flex-row">
+    <div className="flex h-dvh flex-col bg-frame md:flex-row">
       <a
         href="#content"
-        className="sr-only rounded-md bg-blue px-3 py-2 text-on-blue focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"
+        className="sr-only rounded-lg bg-action px-3 py-2 text-on-action focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"
       >
         Skip to content
       </a>
-      <aside className="order-last flex shrink-0 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] md:order-first md:w-56 md:flex-col md:border-t-0 md:border-r md:px-3 md:py-5">
-        <Link to="/" className="hidden px-2.5 text-xl font-semibold tracking-tight md:block">
+      <aside
+        data-surface="ink"
+        className="order-last flex shrink-0 pb-[env(safe-area-inset-bottom)] md:order-first md:w-58 md:flex-col md:px-3 md:py-5"
+      >
+        <Link to="/" className="hidden items-center gap-2.5 px-2.5 text-[22px] leading-8 font-semibold md:flex">
+          <Mark className="size-6 text-voice" />
           Vaani
         </Link>
-        <nav aria-label="Main" className="flex flex-1 md:mt-5 md:flex-none md:flex-col md:gap-0.5">
+        <nav aria-label="Main" className="flex flex-1 md:mt-6 md:flex-none md:flex-col md:gap-0.5">
           {SECTIONS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
                 cn(
-                  'relative flex flex-1 flex-col items-center gap-1 py-2 text-xs font-medium text-pencil transition-colors hover:text-ink md:flex-none md:flex-row md:gap-2.5 md:rounded-md md:px-2.5 md:py-1.5 md:text-[15px] md:hover:bg-hover',
-                  isActive && 'text-ink md:bg-hover',
+                  'relative flex flex-1 flex-col items-center gap-1 py-2.5 text-xs font-medium text-muted transition-colors duration-150 hover:text-ink md:flex-none md:flex-row md:gap-2.5 md:rounded-lg md:px-2.5 md:py-1.5 md:text-[15px] md:hover:bg-sheet/60',
+                  isActive && 'text-ink md:bg-sheet md:hover:bg-sheet',
                 )
               }
             >
               {({ isActive }) => (
                 <>
-                  <Icon className="size-5 md:size-4" />
+                  <Icon className={cn('size-5 md:size-4', isActive && 'text-voice')} />
                   {label}
                   {to === '/' && <LiveMarker hideOnPhone={isActive} />}
                 </>
@@ -64,13 +71,19 @@ export function Shell({ children }: { children: ReactNode }) {
           size="icon"
           onClick={toggle}
           aria-label={dark ? 'Light theme' : 'Dark theme'}
-          className="m-1.5 size-11 self-center md:hidden"
+          className="m-1.5 self-center md:hidden"
         >
           {dark ? <Sun /> : <Moon />}
         </Button>
       </aside>
-      <main id="content" tabIndex={-1} className="flex min-h-0 min-w-0 flex-1 flex-col outline-none">
-        {children}
+      <main
+        id="content"
+        tabIndex={-1}
+        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-b-2xl bg-sheet outline-none md:my-2 md:mr-2 md:rounded-2xl"
+      >
+        <div key={pathname} className="animate-enter flex min-h-0 flex-1 flex-col">
+          {children}
+        </div>
       </main>
     </div>
   );
@@ -84,7 +97,7 @@ function LiveMarker({ hideOnPhone }: { hideOnPhone: boolean }) {
     <span
       className={cn(
         'tabular-nums max-md:absolute max-md:top-1 max-md:left-[calc(50%+0.75rem)] md:ml-auto md:text-sm',
-        intent === 'recording' ? 'text-live' : 'text-pencil',
+        intent === 'recording' ? 'text-voice' : 'text-muted',
         hideOnPhone && 'max-md:hidden',
       )}
     >
@@ -100,19 +113,19 @@ function RecentTranscripts() {
   });
   if (!recent.data?.items.length) return null;
   return (
-    <nav aria-labelledby="recent-heading" className="mt-7 hidden min-h-0 flex-col md:flex">
-      <h2 id="recent-heading" className="px-2.5 text-sm font-medium text-pencil">
+    <nav aria-labelledby="recent-heading" className="mt-8 hidden min-h-0 flex-col md:flex">
+      <h2 id="recent-heading" className="px-2.5 text-sm text-muted">
         Transcripts
       </h2>
-      <div className="mt-1 flex min-h-0 flex-col gap-0.5 overflow-y-auto">
+      <div className="mt-1.5 flex min-h-0 flex-col gap-0.5 overflow-y-auto">
         {recent.data.items.map((session) => (
           <NavLink
             key={session.id}
             to={`/transcripts/${session.id}`}
             className={({ isActive }) =>
               cn(
-                'truncate rounded-md px-2.5 py-1 text-pencil transition-colors hover:bg-hover hover:text-ink',
-                isActive && 'bg-hover text-ink',
+                'truncate rounded-lg px-2.5 py-1 text-ink/85 transition-colors duration-150 hover:bg-sheet/60 hover:text-ink',
+                isActive && 'bg-sheet text-ink hover:bg-sheet',
               )
             }
           >

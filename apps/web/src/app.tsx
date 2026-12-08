@@ -17,7 +17,7 @@ const PerformancePage = lazy(() => import('./pages/performance.tsx'));
 export function App() {
   const config = useQuery({ queryKey: ['config'], queryFn: api.signIn, staleTime: 60_000 });
 
-  if (config.isPending) return null;
+  if (config.isPending) return <div className="h-dvh bg-frame" />;
   if (!config.data) {
     return (
       <main className="mx-auto max-w-lg px-5 py-24">
@@ -47,7 +47,7 @@ export function App() {
       </BrowserRouter>
       <Toaster
         position="bottom-right"
-        toastOptions={{ className: '!rounded-lg !border-line !bg-sheet !font-sans !text-ink !shadow-lg' }}
+        toastOptions={{ className: '!rounded-xl !border-0 !bg-frame !font-sans !text-[15px] !text-[#eef3ee] !shadow-lg' }}
       />
     </ConfigContext>
   );

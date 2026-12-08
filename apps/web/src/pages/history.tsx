@@ -12,12 +12,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Notice } from '@/components/notice';
 import { DeleteDialog, DownloadItems, RenameDialog } from '@/components/session-actions';
+import { Skeleton } from '@/components/skeleton';
 import { Button } from '@/components/ui/button';
 import { Menu, MenuItem, MenuSeparator } from '@/components/ui/menu';
 import { Select } from '@/components/ui/select';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/cn';
-import { STATUS_LABELS, formatClock, formatDate } from '@/lib/format';
+import { STATUS_LABELS, formatClock, formatDate, formatPeriod, formatTime } from '@/lib/format';
 
 const PAGE_SIZE = 20;
 const SEARCH_DELAY_MS = 250;
@@ -79,9 +80,9 @@ export function HistoryPage() {
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto w-full max-w-4xl px-5 py-8 md:py-12">
-        <h1 className="text-2xl font-semibold tracking-tight">History</h1>
-        <div className="mt-5 flex flex-wrap gap-2">
+      <div className="mx-auto w-full max-w-3xl px-5 py-8 md:py-12">
+        <h1 className="text-3xl font-semibold">History</h1>
+        <div className="mt-6 flex flex-wrap gap-2">
           <SearchBox value={query.q} onChange={(q) => setFilter({ q })} />
           <Select label="Mode" value={query.mode} options={MODES} onChange={(mode) => setFilter({ mode })} />
           <Select label="Status" value={query.status} options={STATUSES} onChange={(status) => setFilter({ status })} />
@@ -98,16 +99,29 @@ export function HistoryPage() {
             </Notice>
           </div>
         )}
+        {sessions.isPending && <HistorySkeleton />}
         {sessions.data && sessions.data.items.length === 0 && (
           <EmptyHistory filtered={filtered} onClear={() => setParams({})} />
         )}
         {sessions.data && sessions.data.items.length > 0 && (
           <>
-            <ul className={cn('mt-5 border-t border-line transition-opacity', sessions.isPlaceholderData && 'opacity-60')}>
-              {sessions.data.items.map((session) => (
-                <SessionRow key={session.id} session={session} query={query.q} />
+            <div className={cn('transition-opacity duration-150', sessions.isPlaceholderData && 'opacity-60')}>
+              {groupByPeriod(sessions.data.items, query.sort).map(([period, items]) => (
+                <section key={period} aria-label={period || 'Recordings'} className="mt-8">
+                  {period && <h2 className="border-b-2 border-line pb-1.5 font-medium">{period}</h2>}
+                  <ul className="mt-1.5">
+                    {items.map((session) => (
+                      <SessionRow
+                        key={session.id}
+                        session={session}
+                        query={query.q}
+                        when={(namesOneDay(period) ? formatTime : formatDate)(session.createdAt)}
+                      />
+                    ))}
+                  </ul>
+                </section>
               ))}
-            </ul>
+            </div>
             <Pager
               page={query.page}
               total={sessions.data.total}
@@ -119,6 +133,14 @@ export function HistoryPage() {
     </div>
   );
 }
+
+/** Sorted by length or title, dates are no longer in order and headings would only repeat. */
+function groupByPeriod(items: SessionListItem[], sort: SortOption): Array<[string, SessionListItem[]]> {
+  if (sort === 'longest' || sort === 'title') return [['', items]];
+  return [...Map.groupBy(items, (session) => formatPeriod(session.createdAt))];
+}
+
+const namesOneDay = (period: string) => period === 'Today' || period === 'Yesterday';
 
 function SearchBox({ value, onChange }: { value: string; onChange(value: string): void }) {
   const [text, setText] = useState(value);
@@ -142,12 +164,12 @@ function SearchBox({ value, onChange }: { value: string; onChange(value: string)
 
   return (
     <div className="relative min-w-56 flex-1">
-      <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-pencil" />
+      <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted max-sm:top-3.5" />
       <input
         ref={inputRef}
         type="search"
         aria-label="Search transcripts"
-        placeholder="Search titles and transcripts"
+        placeholder="Search in Hindi or English…"
         value={text}
         onChange={(event) => {
           const next = event.target.value;
@@ -155,46 +177,48 @@ function SearchBox({ value, onChange }: { value: string; onChange(value: string)
           clearTimeout(timer.current);
           timer.current = setTimeout(() => onChange(next.trim()), SEARCH_DELAY_MS);
         }}
-        className="h-9 w-full rounded-md border border-line bg-sheet pr-3 pl-9 placeholder:text-pencil"
+        className="h-9 w-full rounded-lg border border-line bg-sheet pr-3 pl-9 placeholder:text-muted max-sm:h-11"
       />
     </div>
   );
 }
 
-function SessionRow({ session, query }: { session: SessionListItem; query: string }) {
+interface SessionRowProps {
+  session: SessionListItem;
+  query: string;
+  when: string;
+}
+
+function SessionRow({ session, query, when }: SessionRowProps) {
   const navigate = useNavigate();
   const [dialog, setDialog] = useState<'rename' | 'delete' | null>(null);
   const href = `/transcripts/${session.id}`;
   return (
-    <li className="group relative flex gap-3 border-b border-line py-3.5">
+    <li className="group relative -mx-3 flex gap-4 rounded-xl px-3 py-3 transition-colors duration-150 hover:bg-raised">
+      <span className="w-11 shrink-0 pt-1.5 text-muted tabular-nums">{formatClock(session.durationMs)}</span>
       <div className="min-w-0 flex-1">
-        <div className="flex items-baseline gap-3">
-          <h2 className="min-w-0 truncate font-semibold">
-            {/* Stretched over the row, so all of it can be clicked while the menu stays separate. */}
-            <Link to={href} className="after:absolute after:inset-0 group-hover:text-blue">
-              <Highlighted text={session.title} query={query} />
-            </Link>
-          </h2>
-          <span className="ml-auto shrink-0 text-sm text-pencil tabular-nums">{formatClock(session.durationMs)}</span>
-        </div>
-        <p className="mt-0.5 line-clamp-2 font-text text-[17px] leading-relaxed">
-          {session.preview ? (
-            <Highlighted text={session.preview} query={query} />
-          ) : (
-            <span className="font-sans text-[15px] text-pencil">No speech was detected</span>
-          )}
+        <h3 className="truncate font-text text-xl leading-8">
+          {/* Stretched over the row, so all of it can be clicked while the menu stays separate. */}
+          <Link to={href} className="rounded-xl after:absolute after:inset-0">
+            <Highlighted text={session.title} query={query} />
+          </Link>
+        </h3>
+        <p className="line-clamp-2 text-muted">
+          {session.preview ? <Highlighted text={session.preview} query={query} /> : 'No speech was detected'}
         </p>
-        <p className="mt-1 flex flex-wrap gap-x-3 text-sm text-pencil">
-          <span>{formatDate(session.createdAt)}</span>
+        <p className="mt-1 flex flex-wrap gap-x-3 text-sm text-muted">
+          <span>{when}</span>
           <span>{MODE_INFO[session.mode].label}</span>
           <span>{session.model}</span>
-          {session.status !== 'completed' && <span className="text-warn">{STATUS_LABELS[session.status]}</span>}
+          {session.status !== 'completed' && (
+            <span className="rounded-sm bg-warn-wash px-1.5 text-warn">{STATUS_LABELS[session.status]}</span>
+          )}
         </p>
       </div>
       <div className="relative">
         <Menu
           trigger={
-            <Button variant="ghost" size="icon" aria-label={`Actions for ${session.title}`}>
+            <Button variant="ghost" size="icon" aria-label={`Actions for ${session.title}`} className="hover:bg-line">
               <Ellipsis />
             </Button>
           }
@@ -208,7 +232,7 @@ function SessionRow({ session, query }: { session: SessionListItem; query: strin
           <MenuSeparator />
           <DownloadItems sessionId={session.id} disabled={session.preview ? [] : ['srt']} />
           <MenuSeparator />
-          <MenuItem onSelect={() => setDialog('delete')} className="text-live [&_svg]:text-live">
+          <MenuItem onSelect={() => setDialog('delete')} className="text-danger [&_svg]:text-danger">
             <Trash2 /> Delete
           </MenuItem>
         </Menu>
@@ -219,23 +243,47 @@ function SessionRow({ session, query }: { session: SessionListItem; query: strin
   );
 }
 
+const HistorySkeleton = () => (
+  <div className="mt-8 space-y-8">
+    {['w-1/3', 'w-1/2', 'w-2/5'].map((width) => (
+      <div key={width} className="flex gap-4">
+        <Skeleton className="w-11" />
+        <div className="flex-1 space-y-2.5">
+          <Skeleton className={`h-5 ${width}`} />
+          <Skeleton className="w-11/12" />
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
 function Highlighted({ text, query }: { text: string; query: string }) {
   const at = query ? text.toLowerCase().indexOf(query.normalize('NFC').toLowerCase()) : -1;
   if (at === -1) return text;
   return (
     <>
       {text.slice(0, at)}
-      <mark className="rounded-xs bg-blue-wash text-blue">{text.slice(at, at + query.length)}</mark>
+      <mark className="rounded-xs bg-warn-wash text-ink">{text.slice(at, at + query.length)}</mark>
       {text.slice(at + query.length)}
     </>
   );
 }
 
+/** A quiet headline with one short word hanging from it. */
+const EmptyLine = () => (
+  <div aria-hidden="true" className="flex gap-[3px] pl-1">
+    {[14, 30, 46, 26, 38, 18].map((height) => (
+      <span key={height} className="w-[3px] rounded-b-sm bg-voice" style={{ height }} />
+    ))}
+  </div>
+);
+
 function EmptyHistory({ filtered, onClear }: { filtered: boolean; onClear(): void }) {
   return (
-    <div className="mt-5 border-t border-line pt-10">
-      <h2 className="text-lg font-semibold">{filtered ? 'Nothing matches' : 'No recordings yet'}</h2>
-      <p className="mt-1 text-pencil">
+    <div className="mt-8 border-t-2 border-line">
+      {!filtered && <EmptyLine />}
+      <h2 className="mt-8 font-text text-2xl">{filtered ? 'Nothing matches' : 'No recordings yet'}</h2>
+      <p className="mt-1.5 max-w-prose text-muted">
         {filtered
           ? 'Try fewer words, or the spelling used in the transcript. Hindi and English both work.'
           : 'Everything you record is saved here, ready to search and edit.'}
@@ -245,7 +293,7 @@ function EmptyHistory({ filtered, onClear }: { filtered: boolean; onClear(): voi
           Clear search and filters
         </Button>
       ) : (
-        <Link to="/" className="mt-4 inline-block text-blue underline underline-offset-2">
+        <Link to="/" className="mt-4 inline-block text-action underline underline-offset-2">
           Go to the studio
         </Link>
       )}
@@ -256,7 +304,7 @@ function EmptyHistory({ filtered, onClear }: { filtered: boolean; onClear(): voi
 function Pager({ page, total, onChange }: { page: number; total: number; onChange(page: number): void }) {
   const pages = Math.ceil(total / PAGE_SIZE);
   return (
-    <div className="mt-4 flex items-center gap-2 text-sm text-pencil">
+    <div className="mt-4 flex items-center gap-2 text-sm text-muted">
       <span className="mr-auto">
         {total} {total === 1 ? 'recording' : 'recordings'}
         {pages > 1 && `, page ${page} of ${pages}`}

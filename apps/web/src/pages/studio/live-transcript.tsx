@@ -38,10 +38,10 @@ export function LiveTranscript({ transcript }: { transcript: Transcript }) {
             <GapNote key={id} segment={segment} />
           ) : (
             <div key={id} className="grid grid-cols-[3rem_1fr] items-baseline">
-              <span className="text-sm text-pencil tabular-nums">
+              <span className="text-sm text-muted tabular-nums">
                 {segment?.startMs != null && formatClock(segment.startMs)}
               </span>
-              <p className={cn('transcript', segment ? 'animate-settle' : 'text-pencil')} data-final={segment !== null}>
+              <p className={cn('transcript', segment ? 'animate-settle' : 'voice-caret text-muted')} data-final={segment !== null}>
                 {text}
               </p>
             </div>

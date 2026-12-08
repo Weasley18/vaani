@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { EditableTitle } from '@/components/editable-title';
 import { GapNote } from '@/components/gap-note';
 import { Notice } from '@/components/notice';
+import { Skeleton } from '@/components/skeleton';
 import { DeleteDialog, DownloadItems } from '@/components/session-actions';
 import { Button } from '@/components/ui/button';
 import { Menu } from '@/components/ui/menu';
@@ -24,7 +25,7 @@ export default function EditorPage() {
   const session = useQuery({ queryKey: ['session', id], queryFn: () => api.getSession(id) });
 
   if (session.data) return <Editor key={id} session={session.data} />;
-  if (session.isPending) return null;
+  if (session.isPending) return <EditorSkeleton />;
   if (session.error instanceof ApiError && session.error.status < 500 && session.error.status >= 400) {
     return <NotFoundPage />;
   }
@@ -36,6 +37,20 @@ export default function EditorPage() {
           Try again
         </Button>
       </Notice>
+    </div>
+  );
+}
+
+function EditorSkeleton() {
+  return (
+    <div className="mx-auto w-full max-w-3xl px-5 py-6 md:py-12">
+      <Skeleton className="h-10 w-2/3" />
+      <Skeleton className="mt-4 w-1/2" />
+      <div className="mt-10 space-y-6">
+        {['w-4/5', 'w-full', 'w-3/5'].map((width) => (
+          <Skeleton key={width} className={`ml-12 h-5 ${width}`} />
+        ))}
+      </div>
     </div>
   );
 }
@@ -71,9 +86,10 @@ function Editor({ session }: { session: SessionDetail }) {
     <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-3xl px-5 py-6 md:py-10">
-            <header className="flex flex-wrap items-center gap-x-1 gap-y-2">
-              <EditableTitle session={session} className="basis-60 text-2xl" />
+          <div className="mx-auto w-full max-w-3xl px-5 py-6 md:py-12">
+            <EditableTitle session={session} className="text-4xl" />
+            <Details session={session} save={state} onRetry={flush} />
+            <div className="mt-3 -ml-3.5 flex flex-wrap items-center">
               <Button
                 variant="ghost"
                 disabled={speech.length === 0}
@@ -103,8 +119,7 @@ function Editor({ session }: { session: SessionDetail }) {
               <Button variant="ghost" size="icon" aria-label="Delete recording" onClick={() => setConfirmDelete(true)}>
                 <Trash2 />
               </Button>
-            </header>
-            <Details session={session} save={state} onRetry={flush} />
+            </div>
 
             {recording && (
               <div className="mt-6">
@@ -112,8 +127,8 @@ function Editor({ session }: { session: SessionDetail }) {
               </div>
             )}
             {viewing && (
-              <div className="sticky top-0 z-10 mt-6 flex flex-wrap items-center gap-2 rounded-lg bg-blue-wash px-4 py-2.5">
-                <p className="mr-auto font-medium text-blue">
+              <div className="sticky top-0 z-10 mt-6 flex flex-wrap items-center gap-2 rounded-xl bg-action-wash px-4 py-2.5">
+                <p className="mr-auto font-medium text-action">
                   {viewing.kind === 'original' ? 'Original transcript' : `Version from ${formatDate(viewing.updatedAt)}`}
                 </p>
                 <Button onClick={() => setViewing(null)}>Back to current</Button>
@@ -150,7 +165,7 @@ function Editor({ session }: { session: SessionDetail }) {
                   />
                 ),
               )}
-              {speech.length === 0 && <p className="text-pencil">No speech was detected in this recording.</p>}
+              {speech.length === 0 && <p className="text-muted">No speech was detected in this recording.</p>}
             </div>
           </div>
         </div>
@@ -159,6 +174,7 @@ function Editor({ session }: { session: SessionDetail }) {
             ref={playerRef}
             sessionId={session.id}
             durationMs={session.durationMs}
+            segments={session.segments}
             onProgress={setPlaybackMs}
           />
         )}
@@ -189,7 +205,7 @@ function Details({ session, save, onRetry }: { session: SessionDetail; save: Sav
   const detected = [...new Set(session.segments.flatMap((segment) => segment.language ?? []))].map(languageName);
   const language = session.language === 'auto' ? detected.join(', ') : languageChoice(session.language);
   return (
-    <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 text-sm text-pencil">
+    <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 text-sm text-muted">
       <span>{formatDate(session.createdAt)}</span>
       <span className="tabular-nums">{formatClock(session.durationMs)}</span>
       <span>{MODE_INFO[session.mode].label}</span>
@@ -197,10 +213,10 @@ function Details({ session, save, onRetry }: { session: SessionDetail; save: Sav
       <span>{session.model}</span>
       {session.status !== 'completed' && <span className="text-warn">{STATUS_LABELS[session.status]}</span>}
       <span role="status" className="sm:ml-auto">
-        {save.status === 'pending' && 'Saving'}
+        {save.status === 'pending' && 'Saving…'}
         {save.status === 'saved' && 'Saved'}
         {save.status === 'failed' && (
-          <span className="text-live">
+          <span className="text-danger">
             {save.message}{' '}
             <button type="button" onClick={onRetry} className="underline underline-offset-2">
               Save again

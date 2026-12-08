@@ -26,15 +26,15 @@ export function RevisionPanel({ sessionId, selected, onSelect, onClose }: Revisi
       aria-label="Revision history"
       className="flex max-h-[45dvh] shrink-0 flex-col overflow-y-auto border-line max-lg:border-t lg:max-h-none lg:w-72 lg:border-l"
     >
-      <div className="sticky top-0 flex items-center justify-between bg-paper py-3 pr-2 pl-4">
+      <div className="sticky top-0 flex items-center justify-between bg-sheet py-3 pr-2 pl-4">
         <h2 className="font-semibold">Revisions</h2>
         <Button variant="ghost" size="icon" aria-label="Close revisions" onClick={onClose}>
           <X />
         </Button>
       </div>
-      {revisions.isError && <p className="px-4 text-live">{revisions.error.message}</p>}
+      {revisions.isError && <p className="px-4 text-danger">{revisions.error.message}</p>}
       {revisions.data?.length === 0 && (
-        <p className="px-4 text-pencil">No edits yet. The engine’s original text is kept when you make one.</p>
+        <p className="px-4 text-muted">No edits yet. The engine’s original text is kept when you make one.</p>
       )}
       <ol className="px-2 pb-4">
         {revisions.data?.map((revision, i) => {
@@ -46,13 +46,13 @@ export function RevisionPanel({ sessionId, selected, onSelect, onClose }: Revisi
                 type="button"
                 aria-current={isSelected}
                 onClick={() => onSelect(isCurrent ? null : revision)}
-                className={cn('w-full rounded-md px-2 py-2 text-left hover:bg-hover', isSelected && 'bg-hover')}
+                className={cn('w-full rounded-md px-2 py-2 text-left hover:bg-raised', isSelected && 'bg-raised')}
               >
                 <span className="flex justify-between gap-2">
                   <span className="font-medium">{KIND_LABELS[revision.kind]}</span>
-                  {isCurrent && <span className="text-sm text-pencil">Current</span>}
+                  {isCurrent && <span className="text-sm text-muted">Current</span>}
                 </span>
-                <span className="block text-sm text-pencil">{formatDate(revision.updatedAt)}</span>
+                <span className="block text-sm text-muted">{formatDate(revision.updatedAt)}</span>
                 <span className="mt-0.5 line-clamp-2 font-text text-[15px]">{revision.preview}</span>
               </button>
             </li>

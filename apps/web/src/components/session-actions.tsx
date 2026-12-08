@@ -78,7 +78,7 @@ export function RenameDialog({ session, open, onOpenChange }: SessionDialogProps
           maxLength={200}
           onChange={(event) => setTitle(event.target.value)}
           onFocus={(event) => event.target.select()}
-          className="h-10 w-full rounded-md border border-line bg-paper px-3"
+          className="h-11 w-full rounded-lg border border-line bg-raised px-3"
         />
         <div className="mt-5 flex justify-end gap-2">
           <DialogClose asChild>

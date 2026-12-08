@@ -10,7 +10,7 @@ export function Menu({ trigger, children }: { trigger: ReactNode; children: Reac
         <Primitive.Content
           align="end"
           sideOffset={6}
-          className="z-50 min-w-44 rounded-lg border border-line bg-sheet p-1 shadow-lg"
+          className="z-50 min-w-44 rounded-xl border border-line bg-sheet p-1 shadow-lg"
         >
           {children}
         </Primitive.Content>
@@ -20,7 +20,7 @@ export function Menu({ trigger, children }: { trigger: ReactNode; children: Reac
 }
 
 const ITEM =
-  'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 outline-none select-none data-disabled:opacity-45 data-highlighted:bg-hover [&_svg]:size-4 [&_svg]:text-pencil';
+  'flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 outline-none select-none data-disabled:opacity-45 data-highlighted:bg-raised [&_svg]:size-4 [&_svg]:text-muted';
 
 export function MenuItem({ className, ...props }: ComponentProps<typeof Primitive.Item>) {
   return <Primitive.Item className={cn(ITEM, className)} {...props} />;

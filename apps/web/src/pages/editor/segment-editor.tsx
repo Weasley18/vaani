@@ -23,7 +23,7 @@ export function SegmentEditor({ segment, text, playing, readOnly, onChange, onBl
     <div
       className={cn(
         'group -mx-3 grid grid-cols-[3rem_1fr] items-baseline rounded-lg px-3 py-1.5 sm:grid-cols-[3rem_1fr_auto]',
-        playing && 'bg-blue-wash',
+        playing && 'bg-action-wash',
       )}
     >
       {onSeek && time ? (
@@ -31,12 +31,12 @@ export function SegmentEditor({ segment, text, playing, readOnly, onChange, onBl
           type="button"
           onClick={() => onSeek(segment.startMs!)}
           aria-label={`Play from ${time}`}
-          className="justify-self-start rounded-sm text-sm text-blue tabular-nums hover:underline"
+          className="justify-self-start rounded-sm text-sm text-action tabular-nums hover:underline"
         >
           {time}
         </button>
       ) : (
-        <span className="text-sm text-pencil tabular-nums">{time}</span>
+        <span className="text-sm text-muted tabular-nums">{time}</span>
       )}
       <div className="min-w-0">
         <div className="autogrow transcript" data-value={text}>
@@ -52,13 +52,13 @@ export function SegmentEditor({ segment, text, playing, readOnly, onChange, onBl
           />
         </div>
         {segment.sourceText && (
-          <p className="font-text text-[15px] text-pencil">
+          <p className="font-text text-[15px] text-muted">
             <span className="font-sans text-sm">Live draft{segment.language && ` in ${languageName(segment.language)}`}: </span>
             {segment.sourceText}
           </p>
         )}
       </div>
-      <div className="col-start-2 -ml-2.5 flex transition-opacity sm:col-start-3 sm:ml-2 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+      <div className="col-start-2 -ml-2.5 flex transition-opacity duration-150 max-sm:hidden max-sm:group-focus-within:flex sm:col-start-3 sm:ml-2 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
         {edited && !readOnly && (
           <Button
             variant="ghost"

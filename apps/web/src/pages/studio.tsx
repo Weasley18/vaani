@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Copy, Mic, PenLine } from 'lucide-react';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
+import { Dock } from '@/components/dock';
 import { EditableTitle } from '@/components/editable-title';
 import { Notice } from '@/components/notice';
 import { Button } from '@/components/ui/button';
@@ -22,27 +23,16 @@ export function StudioPage() {
   useRefreshWhenFinished(state);
 
   if (!live && (!session || state === 'IDLE')) {
-    return (
-      <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-3xl px-5 py-8 md:py-14">
-          {error && (
-            <div className="mb-8">
-              <Problem snapshot={snapshot} />
-            </div>
-          )}
-          <Setup initialMode={snapshot.mode} />
-        </div>
-      </div>
-    );
+    return <Setup initialMode={snapshot.mode} notice={error && <Problem snapshot={snapshot} />} />;
   }
 
   const isEmpty = transcript.segments.length === 0 && transcript.interim.length === 0;
   return (
     <>
       <div data-scroller className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-3xl px-5 pt-6 md:pt-10">
-          <header className="mb-6 flex min-h-9 items-center gap-3">
-            {session ? <EditableTitle session={session} /> : <h1 className="text-xl font-semibold">New recording</h1>}
+        <div className="mx-auto w-full max-w-3xl px-5 pt-6 md:pt-12">
+          <header className="mb-7 flex min-h-11 items-center gap-3">
+            {session ? <EditableTitle session={session} /> : <h1 className="flex-1 font-text text-3xl">New recording</h1>}
             {transcript.segments.length > 0 && (
               <Button variant="ghost" onClick={() => copyText(transcriptText(transcript.segments))}>
                 <Copy /> Copy
@@ -54,7 +44,7 @@ export function StudioPage() {
               <Problem snapshot={snapshot} />
             </div>
           )}
-          {isEmpty && live && <p className="transcript text-pencil">{waitingText(snapshot)}</p>}
+          {isEmpty && live && <p className="transcript voice-caret text-muted">{waitingText(snapshot)}</p>}
           <LiveTranscript transcript={transcript} />
         </div>
       </div>
@@ -95,12 +85,12 @@ function Finished({ snapshot }: { snapshot: RecorderSnapshot }) {
   const hasText = transcript.segments.some((segment) => segment.kind === 'speech');
   const summary = hasText ? `Saved, ${formatClock(recorder.elapsedMs)}` : 'No speech was detected';
   return (
-    <div className="border-t border-line bg-sheet">
-      <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-x-2.5 gap-y-3 px-5 py-4">
+    <Dock>
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-3">
         <p role="status" className="mr-auto">
-          <span className="font-medium">{state === 'FAILED' && !hasText ? 'Nothing was recorded' : summary}</span>
+          <span className="text-[17px] font-medium">{state === 'FAILED' && !hasText ? 'Nothing was recorded' : summary}</span>
           {endReason && END_MESSAGES[endReason] && (
-            <span className="block text-sm text-pencil">{END_MESSAGES[endReason]}</span>
+            <span className="block text-sm text-muted">{END_MESSAGES[endReason]}</span>
           )}
         </p>
         {hasText && (
@@ -112,7 +102,7 @@ function Finished({ snapshot }: { snapshot: RecorderSnapshot }) {
           <Mic /> New recording
         </Button>
       </div>
-    </div>
+    </Dock>
   );
 }
 

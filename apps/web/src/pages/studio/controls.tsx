@@ -1,6 +1,7 @@
 import { MODE_INFO, TRANSCRIPTION_MODES, isLive, type TranscriptionMode } from '@vaani/shared';
 import { Pause, Play, Square } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Dock } from '@/components/dock';
 import { Elapsed } from '@/components/elapsed';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
@@ -32,41 +33,39 @@ export function Controls({ snapshot }: { snapshot: RecorderSnapshot }) {
   });
 
   return (
-    <div className="border-t border-line bg-sheet">
-      <div className="mx-auto w-full max-w-3xl px-5 pt-4 pb-5">
-        <Waveform running={running} speaking={speaking} />
-        <div className="mt-3 flex items-start justify-between gap-4">
-          <Status snapshot={snapshot} />
-          <div className="text-right">
-            <div className="text-xl leading-6 font-medium tabular-nums">
-              <Elapsed />
-            </div>
-            <EndingSoon maxDurationMs={snapshot.maxDurationMs} />
+    <Dock>
+      <Waveform running={running} speaking={speaking} />
+      <div className="mt-3 flex items-start justify-between gap-4">
+        <Status snapshot={snapshot} />
+        <div className="text-right">
+          <div className="text-2xl leading-7 font-medium tabular-nums">
+            <Elapsed />
           </div>
-        </div>
-        <div className="mt-4 flex flex-wrap items-center gap-2.5">
-          <Button onClick={togglePause} disabled={!controllable} title="Space" className="min-w-28 justify-center">
-            {intent === 'paused' ? <Play /> : <Pause />}
-            {intent === 'paused' ? 'Resume' : 'Pause'}
-          </Button>
-          <Button variant="primary" onClick={() => void recorder.stop()} disabled={!controllable}>
-            <Square className="fill-current" /> Stop and save
-          </Button>
-          <Select<TranscriptionMode>
-            label="Written as"
-            value={pendingMode ?? mode}
-            options={TRANSCRIPTION_MODES.map((value) => ({
-              value,
-              label: MODE_INFO[value].label,
-              description: MODE_INFO[value].description,
-            }))}
-            onChange={(next) => recorder.setMode(next)}
-            disabled={!controllable}
-            className="sm:ml-auto"
-          />
+          <EndingSoon maxDurationMs={snapshot.maxDurationMs} />
         </div>
       </div>
-    </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2.5">
+        <Button onClick={togglePause} disabled={!controllable} title="Space" className="min-w-28 justify-center">
+          {intent === 'paused' ? <Play /> : <Pause />}
+          {intent === 'paused' ? 'Resume' : 'Pause'}
+        </Button>
+        <Button variant="primary" onClick={() => void recorder.stop()} disabled={!controllable}>
+          <Square className="fill-current" /> Stop and save
+        </Button>
+        <Select<TranscriptionMode>
+          label="Written as"
+          value={pendingMode ?? mode}
+          options={TRANSCRIPTION_MODES.map((value) => ({
+            value,
+            label: MODE_INFO[value].label,
+            description: MODE_INFO[value].description,
+          }))}
+          onChange={(next) => recorder.setMode(next)}
+          disabled={!controllable}
+          className="sm:ml-auto"
+        />
+      </div>
+    </Dock>
   );
 }
 
@@ -77,25 +76,20 @@ function Status({ snapshot }: { snapshot: RecorderSnapshot }) {
   return (
     <div role="status" className="min-w-0">
       <div className="flex items-center gap-2 font-medium">
-        <span className={cn('size-2.5 shrink-0 rounded-full', live ? 'bg-live' : 'bg-line')} />
+        <span className={cn('size-2.5 shrink-0 rounded-full', live ? 'bg-voice' : 'bg-muted')} />
         {label}
-        {snapshot.roundTripMs !== null && snapshot.state === 'RECORDING' && (
-          <span className="text-sm font-normal text-pencil tabular-nums" title="Round trip to the server">
-            {snapshot.roundTripMs} ms
-          </span>
-        )}
       </div>
-      <p className={cn('mt-0.5 min-h-5 text-sm', deadMicrophone ? 'text-warn' : 'text-pencil')}>
+      <p className={cn('mt-0.5 min-h-5 text-sm tabular-nums', deadMicrophone ? 'text-voice' : 'text-muted')}>
         {deadMicrophone ? 'No sound is coming in. Check which microphone is selected, and that it is not muted.' : detail}
       </p>
     </div>
   );
 }
 
-function describeStatus({ state, speaking, outage, intent, pendingMode }: RecorderSnapshot) {
+function describeStatus({ state, speaking, outage, intent, pendingMode, roundTripMs }: RecorderSnapshot) {
   switch (state) {
     case 'CONNECTING':
-      return { label: 'Connecting', detail: 'You can start speaking.' };
+      return { label: 'Connecting…', detail: 'You can start speaking.' };
     case 'PAUSED':
       return { label: 'Paused', detail: 'The microphone is off.' };
     case 'RECONNECTING': {
@@ -104,11 +98,13 @@ function describeStatus({ state, speaking, outage, intent, pendingMode }: Record
       return { label, detail: intent === 'recording' ? `Still recording. ${kept}` : kept };
     }
     case 'FINALIZING':
-      return { label: 'Finishing the last words', detail: '' };
+      return { label: 'Finishing the last words…', detail: '' };
     default:
       return {
         label: speaking ? 'Hearing you' : 'Listening',
-        detail: pendingMode ? `${MODE_INFO[pendingMode].label} starts with the next sentence.` : '',
+        detail: pendingMode
+          ? `${MODE_INFO[pendingMode].label} starts with the next sentence.`
+          : `Connected${roundTripMs === null ? '' : `, ${roundTripMs} ms to the server`}`,
       };
   }
 }
@@ -136,5 +132,5 @@ function EndingSoon({ maxDurationMs }: { maxDurationMs: number | null }) {
     return () => clearInterval(timer);
   }, [maxDurationMs]);
   if (!soon || maxDurationMs === null) return null;
-  return <p className="text-sm text-warn tabular-nums">Stops at {formatClock(maxDurationMs)}</p>;
+  return <p className="text-sm text-voice tabular-nums">Stops at {formatClock(maxDurationMs)}</p>;
 }

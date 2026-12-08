@@ -20,14 +20,28 @@ const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-di
 const day = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
 const dayWithYear = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
-export function formatDate(iso: string | Date) {
+const month = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
+
+const daysAgo = (date: Date) => Math.round((startOfDay(new Date()) - startOfDay(date)) / 86_400_000);
+
+export const formatTime = (iso: string) => time.format(new Date(iso));
+
+export function formatDate(iso: string) {
   const date = new Date(iso);
-  const now = new Date();
-  const daysAgo = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000);
-  if (daysAgo === 0) return `Today, ${time.format(date)}`;
-  if (daysAgo === 1) return `Yesterday, ${time.format(date)}`;
-  const format = date.getFullYear() === now.getFullYear() ? day : dayWithYear;
+  const days = daysAgo(date);
+  if (days === 0) return `Today, ${time.format(date)}`;
+  if (days === 1) return `Yesterday, ${time.format(date)}`;
+  const format = date.getFullYear() === new Date().getFullYear() ? day : dayWithYear;
   return `${format.format(date)}, ${time.format(date)}`;
+}
+
+/** Heading under which a recording is listed. */
+export function formatPeriod(iso: string) {
+  const date = new Date(iso);
+  const days = daysAgo(date);
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Yesterday';
+  return days < 7 ? 'This week' : month.format(date);
 }
 
 const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
