@@ -173,7 +173,8 @@ class SarvamStream implements ProviderStream {
         });
         break;
       case 'config.updated':
-        if (this.pendingMode && message.applied.includes('mode')) {
+        // Entries look like "mode=translate (pending: applies next boundary)", not just "mode" as documented.
+        if (this.pendingMode && message.applied.some((entry) => entry.startsWith('mode'))) {
           this.events.modeChanged(this.pendingMode);
           this.pendingMode = null;
         }

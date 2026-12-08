@@ -98,7 +98,7 @@ export class FakeSarvam {
       const message = JSON.parse(raw.toString()) as { event: string; audio?: string; mode?: string };
       if (message.event === 'ping') emit({ event: 'pong' });
       if (message.event === 'config.update') {
-        emit({ event: 'config.updated', applied: Object.keys(message).filter((key) => key !== 'event') });
+        emit({ event: 'config.updated', applied: [`mode=${message.mode} (pending: applies next boundary)`] });
       }
       if (message.event === 'end' && !fault.ignoreEnd) {
         for (const utterance of utterances.keys()) if (!finished.has(utterance)) finalize(utterance);
