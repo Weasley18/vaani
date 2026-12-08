@@ -41,7 +41,7 @@ Audio counts as committed once it is transcribed and stored, or known to be sile
 | What breaks | What happens |
 | --- | --- |
 | Browser's connection | The server keeps the stream open for 45 seconds. The browser reconnects, is told which chunk comes next and continues the same sentence. |
-| Sarvam's connection | The server opens another stream and replays from the committed position. |
+| Sarvam's connection | Noticed within about 15 seconds even if it was never closed, because pings go unanswered. The server opens another stream, trying for 45 seconds, and replays from the committed position. |
 | The server | Segments and position are in the database. The browser reconnects and sends everything after the position. |
 | More than a minute of any of these | The oldest audio is dropped, and the transcript gets a visible gap with its exact time. |
 

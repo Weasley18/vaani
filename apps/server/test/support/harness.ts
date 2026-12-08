@@ -28,6 +28,7 @@ export async function startApp(options: {
   sarvam: FakeSarvam;
   env?: Record<string, string>;
   timing?: Partial<LiveSessionTiming>;
+  pingIntervalMs?: number;
 }) {
   const env = loadEnv({
     NODE_ENV: 'test',
@@ -42,7 +43,7 @@ export async function startApp(options: {
   const app = await buildApp({
     env,
     db: options.db,
-    provider: createSarvamProvider(env),
+    provider: createSarvamProvider(env, options.pingIntervalMs),
     timing: { ...FAST_TIMING, ...options.timing },
     logger: process.env.TEST_LOG ? { level: process.env.TEST_LOG } : false,
   });

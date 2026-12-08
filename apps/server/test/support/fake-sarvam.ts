@@ -18,8 +18,8 @@ export interface Fault {
   dropAfterMs?: number;
   /** Refuse the connection with this error, the way the real API does. */
   reject?: { code: string; status_code: number; closeCode: number };
-  /** Stop answering, but keep the connection open. */
-  ignoreEnd?: boolean;
+  /** Go silent after this much audio but keep the connection open, like a network that has gone away. */
+  stallAfterMs?: number;
 }
 
 /**
@@ -96,12 +96,13 @@ export class FakeSarvam {
 
     emit({ event: 'session.begin', request_id: requestId, config: Object.fromEntries(url.searchParams) });
     socket.on('message', (raw) => {
+      if (fault.stallAfterMs !== undefined && receivedMs >= fault.stallAfterMs) return;
       const message = JSON.parse(raw.toString()) as { event: string; audio?: string; mode?: string };
       if (message.event === 'ping') emit({ event: 'pong' });
       if (message.event === 'config.update') {
         emit({ event: 'config.updated', applied: [`mode=${message.mode} (pending: applies next boundary)`] });
       }
-      if (message.event === 'end' && !fault.ignoreEnd) {
+      if (message.event === 'end') {
         for (const utterance of utterances.keys()) if (!finished.has(utterance)) finalize(utterance);
         emit({
           event: 'session.end',

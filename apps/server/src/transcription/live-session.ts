@@ -47,7 +47,8 @@ export const DEFAULT_TIMING: LiveSessionTiming = {
   clientGraceMs: RECONNECT_GRACE_MS,
   maxPauseMs: 15 * 60_000,
   progressIntervalMs: 2_000,
-  providerRetryDelaysMs: [500, 1_000, 2_000, 4_000, 8_000],
+  // About 45 seconds in all. The audio buffer covers a minute.
+  providerRetryDelaysMs: [500, 1_000, 2_000, 4_000, 8_000, 15_000, 15_000],
 };
 
 export interface LiveSessionDeps {

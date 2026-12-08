@@ -12,8 +12,12 @@ import {
 
 const OPEN_TIMEOUT_MS = 8_000;
 const END_TIMEOUT_MS = 8_000;
-/** Sarvam drops a connection after 60 s without traffic. */
-const KEEPALIVE_MS = 20_000;
+/**
+ * Pings keep the connection open while nothing is said, since Sarvam drops it after 60 s without traffic. They
+ * also show when it has died without being closed, which otherwise goes unnoticed for minutes.
+ */
+const PING_INTERVAL_MS = 4_000;
+const MISSED_PINGS = 3;
 /**
  * About once a second, Sarvam sends the sentence so far as a burst of partials a few milliseconds apart,
  * growing word by word from near the beginning. Shown as they arrive, the text would shrink and regrow
@@ -25,14 +29,21 @@ interface SarvamConfig {
   apiKey: string;
   url: string;
   model: string;
+  pingIntervalMs: number;
 }
 
 /** Returns null without an API key: the app still runs, but cannot record. */
 export function createSarvamProvider(
   env: Pick<Env, 'SARVAM_API_KEY' | 'SARVAM_WS_URL' | 'SARVAM_MODEL'>,
+  pingIntervalMs = PING_INTERVAL_MS,
 ): TranscriptionProvider | null {
   if (!env.SARVAM_API_KEY) return null;
-  const config = { apiKey: env.SARVAM_API_KEY, url: env.SARVAM_WS_URL, model: env.SARVAM_MODEL };
+  const config = {
+    apiKey: env.SARVAM_API_KEY,
+    url: env.SARVAM_WS_URL,
+    model: env.SARVAM_MODEL,
+    pingIntervalMs,
+  };
   return {
     name: 'sarvam',
     model: config.model,
@@ -44,7 +55,8 @@ class SarvamStream implements ProviderStream {
   requestId: string | null = null;
   private readonly socket: WebSocket;
   private readonly events: StreamEvents;
-  private readonly keepalive: NodeJS.Timeout;
+  private readonly pingTimer: NodeJS.Timeout;
+  private unansweredPings = 0;
   private latestPartial: Parameters<StreamEvents['partial']>[0] | null = null;
   private partialTimer: NodeJS.Timeout | undefined;
   private pendingMode: TranscriptionMode | null = null;
@@ -70,14 +82,14 @@ class SarvamStream implements ProviderStream {
       handshakeTimeout: OPEN_TIMEOUT_MS,
       perMessageDeflate: false,
     });
-    const stream = new SarvamStream(socket, events);
+    const stream = new SarvamStream(socket, events, config.pingIntervalMs);
     return stream.waitUntilReady();
   }
 
-  private constructor(socket: WebSocket, events: StreamEvents) {
+  private constructor(socket: WebSocket, events: StreamEvents, pingIntervalMs: number) {
     this.socket = socket;
     this.events = events;
-    this.keepalive = setInterval(() => this.sendJson({ event: 'ping' }), KEEPALIVE_MS);
+    this.pingTimer = setInterval(() => this.ping(), pingIntervalMs);
     socket.on('message', (data) => this.handleMessage(data.toString()));
     // 'error' is always followed by 'close', which is where failures are reported.
     socket.on('error', (error) => {
@@ -140,7 +152,15 @@ class SarvamStream implements ProviderStream {
 
   private onReady: (() => void) | null = null;
 
+  private ping() {
+    if (this.socket.readyState !== WebSocket.OPEN) return;
+    if (this.unansweredPings++ < MISSED_PINGS) return this.sendJson({ event: 'ping' });
+    this.fatalError ??= new ProviderError('unavailable', 'The connection stopped responding');
+    this.socket.terminate();
+  }
+
   private handleMessage(raw: string) {
+    this.unansweredPings = 0;
     const message = parseSarvamMessage(raw);
     switch (message?.event) {
       case 'session.begin':
@@ -197,7 +217,7 @@ class SarvamStream implements ProviderStream {
   }
 
   private handleClose(code: number, reason: string) {
-    clearInterval(this.keepalive);
+    clearInterval(this.pingTimer);
     clearTimeout(this.partialTimer);
     const neverReady = this.onReady !== null;
     if (this.released || neverReady) return;

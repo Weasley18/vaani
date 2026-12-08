@@ -27,10 +27,11 @@ afterEach(async () => {
 });
 afterAll(() => database.drop());
 
-async function setup(options: { faults?: Fault[]; env?: Record<string, string>; timing?: object } = {}) {
+async function setup(options: { faults?: Fault[]; env?: Record<string, string>; timing?: object; pingIntervalMs?: number } = {}) {
   const sarvam = new FakeSarvam(SCRIPT, options.faults);
   cleanups.push(() => sarvam.close());
-  const server = await startApp({ db: database.db, sarvam, env: options.env, timing: options.timing });
+  const { env, timing, pingIntervalMs } = options;
+  const server = await startApp({ db: database.db, sarvam, env, timing, pingIntervalMs });
   cleanups.push(() => server.app.close());
   return { sarvam, ...server, user: await server.guest() };
 }
@@ -150,6 +151,21 @@ describe('provider failures', () => {
   it('does not repeat sentences that were finished before the failure', async () => {
     const { user } = await setup({ faults: [{ dropAfterMs: 4800 }] });
     expect(texts(await user.record(6000))).toEqual(FINALS);
+  });
+
+  it('notices a connection that died without being closed', async () => {
+    const { user, sarvam } = await setup({ faults: [{ stallAfterMs: 1500 }], pingIntervalMs: 20 });
+    const session = await user.createSession();
+    const recorder = user.connect(session.id);
+    await recorder.waitFor('session.started');
+    recorder.sendAudio(0, 2000);
+    await recorder.waitFor('session.reconnecting');
+    await recorder.waitFor('session.resumed');
+    recorder.sendAudio(2000, 6000);
+    recorder.send({ type: 'session.stop' });
+    await recorder.waitFor('session.completed');
+    expect(texts(await user.getSession(session.id))).toEqual(FINALS);
+    expect(sarvam.connections).toHaveLength(2);
   });
 
   it('retries when the provider breaks while finishing', async () => {
