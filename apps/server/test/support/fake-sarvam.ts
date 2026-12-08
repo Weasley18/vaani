@@ -75,6 +75,8 @@ export class FakeSarvam {
 
     const utterances = new Map<ScriptedUtterance, { index: number; partialsSent: number; startMs: number }>();
     const finished = new Set<ScriptedUtterance>();
+    const detected = (utterance: ScriptedUtterance) =>
+      url.searchParams.get('language_code') === 'auto' ? { language: utterance.language ?? 'hi-IN' } : {};
     const requestId = `fake-${this.connections.length}`;
     let receivedMs = 0;
     let baseMs: number | null = null;
@@ -86,8 +88,7 @@ export class FakeSarvam {
         event: 'transcript.final',
         utterance_idx: open.index,
         text: utterance.final,
-        language: utterance.language ?? 'hi-IN',
-        language_confidence: 0.98,
+        ...detected(utterance),
         start_s: open.startMs / 1000,
         end_s: Math.min(receivedMs, utterance.endMs - baseMs!) / 1000,
       });
@@ -136,7 +137,7 @@ export class FakeSarvam {
           const words = utterance.partials[open.partialsSent++]!.split(' ');
           for (let count = 1; count <= words.length; count++) {
             const text = words.slice(0, count).join(' ');
-            emit({ event: 'transcript.partial', utterance_idx: open.index, text, language: utterance.language ?? 'hi-IN' });
+            emit({ event: 'transcript.partial', utterance_idx: open.index, text, ...detected(utterance) });
           }
         }
         if (now >= utterance.endMs) {

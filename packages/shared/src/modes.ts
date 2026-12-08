@@ -58,4 +58,13 @@ export const LANGUAGES = {
 export type LanguageCode = keyof typeof LANGUAGES;
 export const LANGUAGE_CODES = Object.keys(LANGUAGES) as [LanguageCode, ...LanguageCode[]];
 
+/**
+ * Sarvam understands English just as well when told to expect Hindi, and then never writes Hindi in Latin
+ * letters by mistake, which detection sometimes does (see evaluation/README.md).
+ */
+export const DEFAULT_LANGUAGE: LanguageCode = 'hi-IN';
+
+/** Name of a language as something to choose, rather than as something that was detected. */
+export const languageChoice = (code: LanguageCode) => (code === 'hi-IN' ? 'Hindi and English' : LANGUAGES[code]);
+
 export const languageName = (code: string) => LANGUAGES[code as LanguageCode] ?? code;

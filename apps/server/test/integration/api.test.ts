@@ -48,7 +48,7 @@ describe('guest sessions', () => {
 
 describe('recordings', () => {
   it('can be created, read, renamed and deleted', async () => {
-    const session = await user.record(4000, { title: 'Planning' });
+    const session = await user.record(4000, { title: 'Planning', language: 'auto' });
     expect(session.segments.map((segment) => segment.language)).toEqual(['hi-IN', 'en-IN']);
 
     const renamed = await user.json<SessionDetail>('PATCH', `/api/sessions/${session.id}`, { title: '  योजना बैठक ' });

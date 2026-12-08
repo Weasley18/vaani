@@ -150,13 +150,17 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByRole('link', { name: 'History' }).click();
     await expect(page.getByText('1 recording')).toBeVisible();
     await check();
+    await page.getByRole('link', { name: 'Performance' }).click();
+    await expect(page.getByRole('heading', { name: 'Benchmark' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: /^Recording,/ })).toBeVisible();
+    await check();
   });
 }
 
 test('works on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 700 });
   await record(page, FIRST);
-  for (const path of ['/', '/history']) {
+  for (const path of ['/', '/history', '/performance']) {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);

@@ -1,8 +1,9 @@
 import {
-  LANGUAGES,
+  DEFAULT_LANGUAGE,
   LANGUAGE_CODES,
   MODE_INFO,
   TRANSCRIPTION_MODES,
+  languageChoice,
   type LanguageCode,
   type TranscriptionMode,
 } from '@vaani/shared';
@@ -15,12 +16,18 @@ import { useConfig } from '@/lib/config';
 import { defaultTitle, formatLength } from '@/lib/format';
 import { recorder } from '@/recording/use-recorder';
 
-const LANGUAGE_OPTIONS = LANGUAGE_CODES.map((value) => ({ value, label: LANGUAGES[value] }));
+const LANGUAGE_OPTIONS = LANGUAGE_CODES.map((value) => ({ value, label: languageChoice(value) }))
+  // The usual choice and the fallback for everything else come first.
+  .sort((a, b) => rank(a.value) - rank(b.value));
+
+function rank(code: LanguageCode) {
+  return code === DEFAULT_LANGUAGE ? 0 : code === 'auto' ? 1 : 2;
+}
 
 export function Setup({ initialMode }: { initialMode: TranscriptionMode }) {
   const { canRecord, remainingMs, maxRecordingMs, audioRetentionDays } = useConfig();
   const [mode, setMode] = useState(initialMode);
-  const [language, setLanguage] = useState<LanguageCode>('auto');
+  const [language, setLanguage] = useState<LanguageCode>(DEFAULT_LANGUAGE);
   const [keepAudio, setKeepAudio] = useState(false);
 
   if (!canRecord) {

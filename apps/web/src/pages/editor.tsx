@@ -1,4 +1,4 @@
-import { MODE_INFO, languageName, segmentText, type Revision, type SessionDetail } from '@vaani/shared';
+import { MODE_INFO, languageChoice, languageName, segmentText, type Revision, type SessionDetail } from '@vaani/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Copy, Download, History, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -185,13 +185,15 @@ function Editor({ session }: { session: SessionDetail }) {
 }
 
 function Details({ session, save, onRetry }: { session: SessionDetail; save: SaveState; onRetry(): void }) {
-  const languages = [...new Set(session.segments.flatMap((segment) => segment.language ?? []))].map(languageName);
+  // The engine reports a language only when it was asked to detect it.
+  const detected = [...new Set(session.segments.flatMap((segment) => segment.language ?? []))].map(languageName);
+  const language = session.language === 'auto' ? detected.join(', ') : languageChoice(session.language);
   return (
     <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 text-sm text-pencil">
       <span>{formatDate(session.createdAt)}</span>
       <span className="tabular-nums">{formatClock(session.durationMs)}</span>
       <span>{MODE_INFO[session.mode].label}</span>
-      {languages.length > 0 && <span>{languages.join(', ')}</span>}
+      {language && <span>{language}</span>}
       <span>{session.model}</span>
       {session.status !== 'completed' && <span className="text-warn">{STATUS_LABELS[session.status]}</span>}
       <span role="status" className="sm:ml-auto">

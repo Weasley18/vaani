@@ -41,7 +41,7 @@ const texts = (session: { segments: Array<{ kind: string; originalText: string }
 describe('recording', () => {
   it('streams interim text, then stores each final once', async () => {
     const { user, sarvam } = await setup();
-    const session = await user.createSession({ title: 'Standup', mode: 'codemix' });
+    const session = await user.createSession({ title: 'Standup', mode: 'codemix', language: 'auto' });
     const recorder = user.connect(session.id);
     await recorder.waitFor('session.started');
     recorder.sendAudio(0, 1300);

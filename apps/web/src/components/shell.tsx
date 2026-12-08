@@ -1,6 +1,6 @@
 import { isLive } from '@vaani/shared';
 import { useQuery } from '@tanstack/react-query';
-import { List, Mic, Moon, Sun } from 'lucide-react';
+import { Gauge, List, Mic, Moon, Sun } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
 import { api } from '@/lib/api';
@@ -13,6 +13,7 @@ import { Button } from './ui/button.tsx';
 const SECTIONS = [
   { to: '/', label: 'Studio', icon: Mic },
   { to: '/history', label: 'History', icon: List },
+  { to: '/performance', label: 'Performance', icon: Gauge },
 ];
 
 export function Shell({ children }: { children: ReactNode }) {

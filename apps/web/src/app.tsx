@@ -12,6 +12,7 @@ import { NotFoundPage } from './pages/not-found.tsx';
 import { StudioPage } from './pages/studio.tsx';
 
 const EditorPage = lazy(() => import('./pages/editor.tsx'));
+const PerformancePage = lazy(() => import('./pages/performance.tsx'));
 
 export function App() {
   const config = useQuery({ queryKey: ['config'], queryFn: api.signIn, staleTime: 60_000 });
@@ -38,6 +39,7 @@ export function App() {
               <Route index element={<StudioPage />} />
               <Route path="history" element={<HistoryPage />} />
               <Route path="transcripts/:id" element={<EditorPage />} />
+              <Route path="performance" element={<PerformancePage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>

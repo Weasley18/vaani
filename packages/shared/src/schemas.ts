@@ -4,14 +4,14 @@
  */
 import { z } from 'zod';
 import { EXPORT_FORMATS, SORT_OPTIONS, STORED_STATUSES } from './api.ts';
-import { LANGUAGE_CODES, TRANSCRIPTION_MODES } from './modes.ts';
+import { DEFAULT_LANGUAGE, LANGUAGE_CODES, TRANSCRIPTION_MODES } from './modes.ts';
 
 const title = z.string().trim().min(1).max(200);
 
 export const createSessionSchema = z.object({
   title: title.optional(),
   mode: z.enum(TRANSCRIPTION_MODES).default('codemix'),
-  language: z.enum(LANGUAGE_CODES).default('auto'),
+  language: z.enum(LANGUAGE_CODES).default(DEFAULT_LANGUAGE),
   keepAudio: z.boolean().default(false),
 });
 export type CreateSessionInput = z.input<typeof createSessionSchema>;
