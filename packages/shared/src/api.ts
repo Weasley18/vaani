@@ -1,5 +1,4 @@
-import { z } from 'zod';
-import { LANGUAGE_CODES, TRANSCRIPTION_MODES, type LanguageCode, type TranscriptionMode } from './modes.ts';
+import type { LanguageCode, TranscriptionMode } from './modes.ts';
 
 export const PROVIDER_IDS = ['sarvam', 'whisper'] as const;
 export type ProviderId = (typeof PROVIDER_IDS)[number];
@@ -7,41 +6,11 @@ export type ProviderId = (typeof PROVIDER_IDS)[number];
 export const STORED_STATUSES = ['created', 'recording', 'completed', 'interrupted', 'failed'] as const;
 export type StoredStatus = (typeof STORED_STATUSES)[number];
 
-const title = z.string().trim().min(1).max(200);
-
-export const createSessionSchema = z.object({
-  title: title.optional(),
-  mode: z.enum(TRANSCRIPTION_MODES).default('codemix'),
-  language: z.enum(LANGUAGE_CODES).default('auto'),
-  provider: z.enum(PROVIDER_IDS).optional(),
-  keepAudio: z.boolean().default(false),
-});
-export type CreateSessionInput = z.input<typeof createSessionSchema>;
-
-export const updateSessionSchema = z.object({ title });
-
-export const updateSegmentSchema = z.object({ text: z.string().max(10_000) });
-
 export const SORT_OPTIONS = ['newest', 'oldest', 'longest', 'title'] as const;
 export type SortOption = (typeof SORT_OPTIONS)[number];
 
-export const listSessionsSchema = z.object({
-  q: z.string().trim().max(200).optional(),
-  status: z.enum(STORED_STATUSES).optional(),
-  mode: z.enum(TRANSCRIPTION_MODES).optional(),
-  sort: z.enum(SORT_OPTIONS).default('newest'),
-  page: z.coerce.number().int().min(1).max(10_000).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(20),
-});
-export type ListSessionsQuery = z.input<typeof listSessionsSchema>;
-
 export const EXPORT_FORMATS = ['txt', 'json', 'srt'] as const;
 export type ExportFormat = (typeof EXPORT_FORMATS)[number];
-
-export const exportSchema = z.object({
-  format: z.enum(EXPORT_FORMATS).default('txt'),
-  version: z.enum(['edited', 'original']).default('edited'),
-});
 
 export interface SessionSummary {
   id: string;

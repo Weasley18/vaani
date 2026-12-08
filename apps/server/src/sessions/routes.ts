@@ -1,13 +1,13 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
+import type { ProviderId } from '@vaani/shared';
 import {
   createSessionSchema,
   exportSchema,
   listSessionsSchema,
   updateSegmentSchema,
   updateSessionSchema,
-  type ProviderId,
-} from '@vaani/shared';
+} from '@vaani/shared/schemas';
 import { AppError, notFound } from '../errors.ts';
 import type { PerformanceQueries } from '../metrics/performance.ts';
 import type { LiveSessions } from '../transcription/live-sessions.ts';

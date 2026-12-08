@@ -7,9 +7,8 @@ import {
   type SessionPage,
   type SessionSummary,
   type SortOption,
-  type createSessionSchema,
-  type listSessionsSchema,
 } from '@vaani/shared';
+import type { createSessionSchema, listSessionsSchema } from '@vaani/shared/schemas';
 import type { Database } from '../db/client.ts';
 import { segments, sessionAudio, sessions } from '../db/schema.ts';
 import { notFound } from '../errors.ts';

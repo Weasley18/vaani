@@ -1,7 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import type { RawData, WebSocket } from 'ws';
 import { z } from 'zod';
-import { CLOSE_CODES, clientMessageSchema, decodeAudioFrame, type ServerMessage } from '@vaani/shared';
+import { CLOSE_CODES, decodeAudioFrame, type ServerMessage } from '@vaani/shared';
+import { clientMessageSchema } from '@vaani/shared/schemas';
 import { authenticate } from '../plugins/guest-auth.ts';
 import type { Database } from '../db/client.ts';
 import type { LiveSession } from '../transcription/live-session.ts';

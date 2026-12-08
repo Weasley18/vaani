@@ -1,16 +1,5 @@
-import { z } from 'zod';
 import type { Segment, SessionSummary } from './api.ts';
-import { TRANSCRIPTION_MODES, type TranscriptionMode } from './modes.ts';
-
-/** Control messages from the browser. Audio is sent separately as binary frames (see audio.ts). */
-export const clientMessageSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('session.pause') }),
-  z.object({ type: z.literal('session.resume') }),
-  z.object({ type: z.literal('session.stop') }),
-  z.object({ type: z.literal('mode.set'), mode: z.enum(TRANSCRIPTION_MODES) }),
-  z.object({ type: z.literal('ping'), sentAt: z.number() }),
-]);
-export type ClientMessage = z.infer<typeof clientMessageSchema>;
+import type { TranscriptionMode } from './modes.ts';
 
 export const LIVE_ERROR_CODES = [
   'session_not_found',

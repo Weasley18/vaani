@@ -27,8 +27,9 @@ export interface Fault {
  * exercise the real provider code. Everything it says is triggered by how much audio it has been
  * sent, never by a clock.
  *
- * The first two bytes of each audio chunk carry its position in the recording (see `markedChunk`),
- * which is how a replay on a new connection finds its place in the script.
+ * Test audio is silence whose first sample carries its position in the recording (see `markedChunk`),
+ * which is how a replay on a new connection finds its place in the script. Real audio has no marker
+ * and is taken to follow on from what came before.
  */
 export class FakeSarvam {
   readonly connections: URL[] = [];
@@ -111,8 +112,7 @@ export class FakeSarvam {
 
       const pcm = Buffer.from(message.audio!, 'base64');
       const chunkMs = pcm.length / BYTES_PER_MS;
-      const marker = pcm.readUInt16LE(0);
-      // Unmarked audio (a gap filled with silence, or a real microphone) continues where the last left off.
+      const marker = pcm.subarray(2).every((byte) => byte === 0) ? pcm.readUInt16LE(0) : 0;
       const position = marker > 0 ? (marker - 1) * chunkMs : (baseMs ?? 0) + receivedMs;
       baseMs ??= position;
       receivedMs += chunkMs;
