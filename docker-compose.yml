@@ -15,5 +15,19 @@ services:
       timeout: 3s
       retries: 20
 
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://vaani:vaani@db:5432/vaani
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+    ports:
+      - "127.0.0.1:${APP_PORT:-4000}:4000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    # Long enough to finish the recordings that are running.
+    stop_grace_period: 30s
+
 volumes:
   db-data:
