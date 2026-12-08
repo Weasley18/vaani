@@ -1,0 +1,802 @@
+{
+  "date": "2026-12-08",
+  "model": "saaras:v4",
+  "audioMinutes": 12.4,
+  "estimatedCostInr": 6.1,
+  "groups": [
+    {
+      "group": "code-mixed",
+      "language": "auto",
+      "clips": 17,
+      "words": 230,
+      "wordErrorRate": 0.0652,
+      "characterErrorRate": 0.0353,
+      "switchErrorRate": 0.0655,
+      "firstPartialMs": 510,
+      "finalizationMs": 86
+    },
+    {
+      "group": "english",
+      "language": "auto",
+      "clips": 7,
+      "words": 124,
+      "wordErrorRate": 0.0645,
+      "characterErrorRate": 0.0476,
+      "switchErrorRate": null,
+      "firstPartialMs": 497,
+      "finalizationMs": 105
+    },
+    {
+      "group": "hindi",
+      "language": "auto",
+      "clips": 5,
+      "words": 81,
+      "wordErrorRate": 0.0617,
+      "characterErrorRate": 0.0128,
+      "switchErrorRate": null,
+      "firstPartialMs": 584,
+      "finalizationMs": 111
+    },
+    {
+      "group": "code-mixed",
+      "language": "hi-IN",
+      "clips": 17,
+      "words": 230,
+      "wordErrorRate": 0.0565,
+      "characterErrorRate": 0.028,
+      "switchErrorRate": 0.0536,
+      "firstPartialMs": 508,
+      "finalizationMs": 86
+    },
+    {
+      "group": "english",
+      "language": "hi-IN",
+      "clips": 7,
+      "words": 124,
+      "wordErrorRate": 0.0565,
+      "characterErrorRate": 0.042,
+      "switchErrorRate": null,
+      "firstPartialMs": 500,
+      "finalizationMs": 98
+    },
+    {
+      "group": "hindi",
+      "language": "hi-IN",
+      "clips": 5,
+      "words": 81,
+      "wordErrorRate": 0.0617,
+      "characterErrorRate": 0.0128,
+      "switchErrorRate": null,
+      "firstPartialMs": 593,
+      "finalizationMs": 105
+    },
+    {
+      "group": "code-mixed, noisy",
+      "language": "hi-IN",
+      "clips": 17,
+      "words": 230,
+      "wordErrorRate": 0.0609,
+      "characterErrorRate": 0.0264,
+      "switchErrorRate": 0.0595,
+      "firstPartialMs": 588,
+      "finalizationMs": 85
+    },
+    {
+      "group": "long pause",
+      "language": "hi-IN",
+      "clips": 1,
+      "words": 24,
+      "wordErrorRate": 0,
+      "characterErrorRate": 0,
+      "switchErrorRate": 0,
+      "firstPartialMs": 599,
+      "finalizationMs": 77
+    }
+  ],
+  "chunkSizes": [
+    {
+      "chunkMs": 40,
+      "wordErrorRate": 0,
+      "firstPartialMs": 623,
+      "finalizationMs": 77
+    },
+    {
+      "chunkMs": 100,
+      "wordErrorRate": 0,
+      "firstPartialMs": 601,
+      "finalizationMs": 75
+    },
+    {
+      "chunkMs": 500,
+      "wordErrorRate": 0.027,
+      "firstPartialMs": 601,
+      "finalizationMs": 86
+    }
+  ],
+  "clips": [
+    {
+      "file": "code-mixed-01.wav",
+      "group": "code-mixed",
+      "language": "auto",
+      "reference": "निम्न link पर उपलब्ध video देखें यह spoken tutorial project को सारांशित करता है",
+      "hypothesis": "निम्न link पर उपलब्ध video देखें। यह spoken tutorial project को सारांशित करता है।",
+      "words": 14,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-02.wav",
+      "group": "code-mixed",
+      "language": "auto",
+      "reference": "main menu से tools और address book पर click करें",
+      "hypothesis": "Main menu से Tools और Address Book पर click करें।",
+      "words": 10,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-03.wav",
+      "group": "code-mixed",
+      "language": "auto",
+      "reference": "फिर perform these actions field में option को move message to में बदलें",
+      "hypothesis": "फिर, perform these actions field में option को move message to में बदलें।",
+      "words": 13,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-04.wav",
+      "group": "code-mixed",
+      "language": "auto",
+      "reference": "menu bar में file menu पर click करें और फिर print पर click करें",
+      "hypothesis": "Menu bar में File menu पर click करें और Shift Print पर click करें।",
+      "words": 14,
+      "wordErrors": 1
+    },
+    {
+      "file": "code-mixed-05.wav",
+      "group": "code-mixed",
+      "language": "auto",
+      "reference": "structure को ठीक से align करने के लिए toolbar पर relayout the structure button पर click करें",
+      "hypothesis": "Structure को ठीक से align करने के लिए, toolbar पर 'Relayout the Structure' button पर click करें।",
+      "words": 17,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-06.wav",
+      "group": "code-mixed",
+      "language": "auto",
+      "reference": "outline view प्रत्येक slide के outline format में विषय शीर्षक bulleted और क्रमांकित सूचियाँ बताता है",
+      "hypothesis": "Outline view प्रत्येक slide के outline format में विषय शीर्षक, bulleted और क्रमांकित सूचियाँ बताता है।",
+      "words": 16,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-07.wav",
+      "group": "code-mixed",
+      "language": "auto",
+      "reference": "smiles बनाने के लिए मैं templates menu से alkaloid morphine load करूँगी",
+      "hypothesis": "Smiles बनाने के लिए मैं templates menu से Alkadine morphine load करूँगी।",
+      "words": 12,
+      "wordErrors": 1
+    },
+    {
+      "file": "code-mixed-08.wav",
+      "group": "code-mixed",
+      "language": "auto",
+      "reference": "area पर click करें area dialog box प्रदर्शित होता है",
+      "hypothesis": "Area par click karein. Area dialog box प्रदर्शित होता है।",
+      "words": 10,
+      "wordErrors": 2
+    },
+    {
+      "file": "code-mixed-09.wav",
+      "group": "code-mixed",
+      "language": "auto",
+      "reference": "अब हम libreoffice writer पर spoken tutorial की समाप्ति पर आते हैं",
+      "hypothesis": "अब हम LibreOffice Writer पर spoken tutorial की समाप्ति पर आते हैं।",
+      "words": 12,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-10.wav",
+      "group": "code-mixed",
+      "language": "auto",
+      "reference": "आपके द्वारा चुनित सभी animation का preview अब मुख्य main पर play होगा",
+      "hypothesis": "आपके द्वारा चुनीत सभी animation का preview अब मुख्य pane पर play होगा।",
+      "words": 13,
+      "wordErrors": 2
+    },
+    {
+      "file": "code-mixed-11.wav",
+      "group": "code-mixed",
+      "language": "auto",
+      "reference": "libreoffice impress में slide बनाने पर spoken tutorial में आपका स्वागत है",
+      "hypothesis": "LibreOffice Impress में slide बनाने पर spoken tutorial में आपका स्वागत है।",
+      "words": 12,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-12.wav",
+      "group": "code-mixed",
+      "language": "auto",
+      "reference": "मुख्य menu में format और character पर click करें",
+      "hypothesis": "मुख्य menu में format और character पर click करें।",
+      "words": 9,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-13.wav",
+      "group": "code-mixed",
+      "language": "auto",
+      "reference": "उसके नीचे locale setting field में down arrow पर click करें और फिर english usa option पर click करें",
+      "hypothesis": "उसके नीचे local setting field में down arrow पर click करें और फिर English USA option पर click करें।",
+      "words": 19,
+      "wordErrors": 1
+    },
+    {
+      "file": "code-mixed-14.wav",
+      "group": "code-mixed",
+      "language": "auto",
+      "reference": "पूर्ण वार्तालाप देखने के लिए corresponding thread के आगे threading symbol पर click करें",
+      "hypothesis": "पूर्ण वार्तालाप देखने के लिए corresponding thread के आगे threading symbol पर click करें।",
+      "words": 14,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-15.wav",
+      "group": "code-mixed",
+      "language": "auto",
+      "reference": "हम फिर उनको slide में पुनः व्यवस्थित करने के लिए इन line items को up या down कर सकते हैं",
+      "hypothesis": "हम फिर उनको slide में पुनः व्यवस्थित करने के लिए इन line items को up. या",
+      "words": 20,
+      "wordErrors": 4
+    },
+    {
+      "file": "code-mixed-16.wav",
+      "group": "code-mixed",
+      "language": "auto",
+      "reference": "ये main memory के बजाए register memory में संचित होते हैं",
+      "hypothesis": "ये main memory के बजाय register memory में संचित होते हैं।",
+      "words": 11,
+      "wordErrors": 1
+    },
+    {
+      "file": "code-mixed-17.wav",
+      "group": "code-mixed",
+      "language": "auto",
+      "reference": "default रूप से libreoffice impress documents को open documents format में save करता है",
+      "hypothesis": "Default रूप से LibreOffice Impress document को OpenDocument format में save करता है।",
+      "words": 14,
+      "wordErrors": 3
+    },
+    {
+      "file": "english-01.wav",
+      "group": "english",
+      "language": "auto",
+      "reference": "open source software has now become a viable option to proprietary software",
+      "hypothesis": "Open source software has now become a viable option to proprietary software.",
+      "words": 12,
+      "wordErrors": 0
+    },
+    {
+      "file": "english-02.wav",
+      "group": "english",
+      "language": "auto",
+      "reference": "open source software will free the company from arbitrary software updates of proprietary software",
+      "hypothesis": "Open source software will free the company from arbitrary software updates of proprietary software. हमने अपना पहला note बना लिया।",
+      "words": 14,
+      "wordErrors": 6
+    },
+    {
+      "file": "hindi-01.wav",
+      "group": "hindi",
+      "language": "auto",
+      "reference": "चांद की सतह चट्टानों और धूल से बनी है. चांद की बाहरी परत को क्रस्ट कहते हैं.",
+      "hypothesis": "चाँद की सतह चट्टानों और धूल से बनी है। चाँद की बाहरी परत को क्रस्ट कहते हैं।",
+      "words": 17,
+      "wordErrors": 0
+    },
+    {
+      "file": "hindi-02.wav",
+      "group": "hindi",
+      "language": "auto",
+      "reference": "मनोविज्ञान सहित विज्ञान के सभी मामलों पर अरस्तू के विचारों को स्वीकार किया जाता है।",
+      "hypothesis": "मनोविज्ञान सहित विज्ञान के सभी मामलों पर अरस्तु के विचारों को स्वीकार किया जाता है।",
+      "words": 15,
+      "wordErrors": 1
+    },
+    {
+      "file": "hindi-03.wav",
+      "group": "hindi",
+      "language": "auto",
+      "reference": "वर्तमान में, जो कीड़े अपने पंखों को वापस नहीं मोड़ सकते हैं उनमें केवल ड्रैगनफ़्लाई और मेफलीज़ हैं.",
+      "hypothesis": "वर्तमान में जो कीड़े अपने पंखों को वापस नहीं मोड़ सकते हैं, उनमें केवल ड्रैगनफ्लाई और मेफ्लीज़ हैं।",
+      "words": 18,
+      "wordErrors": 1
+    },
+    {
+      "file": "hindi-04.wav",
+      "group": "hindi",
+      "language": "auto",
+      "reference": "एरोस्मिथ ने अपने दौरे के अपने शेष संगीत कार्यक्रमों को रद्द कर दिया है.",
+      "hypothesis": "एरो स्मिथ ने अपने दौरे के अपने शेष संगीत कार्यक्रमों को रद्द कर दिया है।",
+      "words": 14,
+      "wordErrors": 2
+    },
+    {
+      "file": "hindi-05.wav",
+      "group": "hindi",
+      "language": "auto",
+      "reference": "गीज़ा में मौजूद ग्रेट पिरामिड सात अजूबा में से केवल एक है जो आज भी खड़ा है।",
+      "hypothesis": "गीज़ा में मौजूद ग्रेट पिरामिड सात अजूबों में से केवल एक है जो आज भी खड़ा है।",
+      "words": 17,
+      "wordErrors": 1
+    },
+    {
+      "file": "english-03.wav",
+      "group": "english",
+      "language": "auto",
+      "reference": "Aristotle, a philosopher, theorised that everything is made up of a mixture of one or more of four elements. They were earth, water, air, and fire.",
+      "hypothesis": "Aristotle, a philosopher, theorized that everything is made up of a mixture of one or more of 4 elements. They were earth, water, air, and fire.",
+      "words": 26,
+      "wordErrors": 2
+    },
+    {
+      "file": "english-04.wav",
+      "group": "english",
+      "language": "auto",
+      "reference": "Casablanca is one of the least interesting places to shop in all of Morocco.",
+      "hypothesis": "Casablanca is one of the least interesting places to shop in all of Morocco.",
+      "words": 14,
+      "wordErrors": 0
+    },
+    {
+      "file": "english-05.wav",
+      "group": "english",
+      "language": "auto",
+      "reference": "Ancient cultures and tribes began to keep them for easy access to milk, hair, meat, and skins.",
+      "hypothesis": "Ancient cultures and tribes began to keep them for easy access to milk, hair, meat, and skins.",
+      "words": 17,
+      "wordErrors": 0
+    },
+    {
+      "file": "english-06.wav",
+      "group": "english",
+      "language": "auto",
+      "reference": "Using ships to transport goods is by far the most efficient way to move large amounts of people and goods across oceans.",
+      "hypothesis": "Using ships to transport goods is by far the most efficient way to move large amounts of people and goods across oceans.",
+      "words": 22,
+      "wordErrors": 0
+    },
+    {
+      "file": "english-07.wav",
+      "group": "english",
+      "language": "auto",
+      "reference": "The term safari in popular use refers to overland travel to view the stunning African wildlife, particularly on savanna.",
+      "hypothesis": "The term safari in popular use refers to overland travel to view the stunning African wildlife, particularly on savanna.",
+      "words": 19,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-01.wav",
+      "group": "code-mixed",
+      "language": "hi-IN",
+      "reference": "निम्न link पर उपलब्ध video देखें यह spoken tutorial project को सारांशित करता है",
+      "hypothesis": "निम्न link पर उपलब्ध video देखें। यह spoken tutorial project को सारांशित करता है।",
+      "words": 14,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-02.wav",
+      "group": "code-mixed",
+      "language": "hi-IN",
+      "reference": "main menu से tools और address book पर click करें",
+      "hypothesis": "Main menu से Tools और Address Book पर click करें।",
+      "words": 10,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-03.wav",
+      "group": "code-mixed",
+      "language": "hi-IN",
+      "reference": "फिर perform these actions field में option को move message to में बदलें",
+      "hypothesis": "फिर, perform these actions field में option को move message to में बदलें।",
+      "words": 13,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-04.wav",
+      "group": "code-mixed",
+      "language": "hi-IN",
+      "reference": "menu bar में file menu पर click करें और फिर print पर click करें",
+      "hypothesis": "Menu bar में File menu पर click करें और Shift Print पर click करें।",
+      "words": 14,
+      "wordErrors": 1
+    },
+    {
+      "file": "code-mixed-05.wav",
+      "group": "code-mixed",
+      "language": "hi-IN",
+      "reference": "structure को ठीक से align करने के लिए toolbar पर relayout the structure button पर click करें",
+      "hypothesis": "Structure को ठीक से align करने के लिए, toolbar पर 'Relayout the Structure' button पर click करें।",
+      "words": 17,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-06.wav",
+      "group": "code-mixed",
+      "language": "hi-IN",
+      "reference": "outline view प्रत्येक slide के outline format में विषय शीर्षक bulleted और क्रमांकित सूचियाँ बताता है",
+      "hypothesis": "Outline view प्रत्येक slide के outline format में विषय शीर्षक, bulleted और क्रमांकित सूचियाँ बताता है।",
+      "words": 16,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-07.wav",
+      "group": "code-mixed",
+      "language": "hi-IN",
+      "reference": "smiles बनाने के लिए मैं templates menu से alkaloid morphine load करूँगी",
+      "hypothesis": "Smiles बनाने के लिए मैं templates menu से Alkadine morphine load करूँगी।",
+      "words": 12,
+      "wordErrors": 1
+    },
+    {
+      "file": "code-mixed-08.wav",
+      "group": "code-mixed",
+      "language": "hi-IN",
+      "reference": "area पर click करें area dialog box प्रदर्शित होता है",
+      "hypothesis": "Area पर click करें। Area dialog box प्रदर्शित होता है।",
+      "words": 10,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-09.wav",
+      "group": "code-mixed",
+      "language": "hi-IN",
+      "reference": "अब हम libreoffice writer पर spoken tutorial की समाप्ति पर आते हैं",
+      "hypothesis": "अब हम LibreOffice Writer पर spoken tutorial की समाप्ति पर आते हैं।",
+      "words": 12,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-10.wav",
+      "group": "code-mixed",
+      "language": "hi-IN",
+      "reference": "आपके द्वारा चुनित सभी animation का preview अब मुख्य main पर play होगा",
+      "hypothesis": "आपके द्वारा चुनीत सभी animation का preview अब मुख्य pane पर play होगा।",
+      "words": 13,
+      "wordErrors": 2
+    },
+    {
+      "file": "code-mixed-11.wav",
+      "group": "code-mixed",
+      "language": "hi-IN",
+      "reference": "libreoffice impress में slide बनाने पर spoken tutorial में आपका स्वागत है",
+      "hypothesis": "LibreOffice Impress में slide बनाने पर spoken tutorial में आपका स्वागत है।",
+      "words": 12,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-12.wav",
+      "group": "code-mixed",
+      "language": "hi-IN",
+      "reference": "मुख्य menu में format और character पर click करें",
+      "hypothesis": "मुख्य menu में format और character पर click करें।",
+      "words": 9,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-13.wav",
+      "group": "code-mixed",
+      "language": "hi-IN",
+      "reference": "उसके नीचे locale setting field में down arrow पर click करें और फिर english usa option पर click करें",
+      "hypothesis": "उसके नीचे local setting field में down arrow पर click करें और फिर English USA option पर click करें।",
+      "words": 19,
+      "wordErrors": 1
+    },
+    {
+      "file": "code-mixed-14.wav",
+      "group": "code-mixed",
+      "language": "hi-IN",
+      "reference": "पूर्ण वार्तालाप देखने के लिए corresponding thread के आगे threading symbol पर click करें",
+      "hypothesis": "पूर्ण वार्तालाप देखने के लिए corresponding thread के आगे threading symbol पर click करें।",
+      "words": 14,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-15.wav",
+      "group": "code-mixed",
+      "language": "hi-IN",
+      "reference": "हम फिर उनको slide में पुनः व्यवस्थित करने के लिए इन line items को up या down कर सकते हैं",
+      "hypothesis": "हम फिर उनको slide में पुनः व्यवस्थित करने के लिए इन line items को up. या",
+      "words": 20,
+      "wordErrors": 4
+    },
+    {
+      "file": "code-mixed-16.wav",
+      "group": "code-mixed",
+      "language": "hi-IN",
+      "reference": "ये main memory के बजाए register memory में संचित होते हैं",
+      "hypothesis": "ये main memory के बजाय register memory में संचित होते हैं।",
+      "words": 11,
+      "wordErrors": 1
+    },
+    {
+      "file": "code-mixed-17.wav",
+      "group": "code-mixed",
+      "language": "hi-IN",
+      "reference": "default रूप से libreoffice impress documents को open documents format में save करता है",
+      "hypothesis": "Default रूप से LibreOffice Impress document को OpenDocument format में save करता है।",
+      "words": 14,
+      "wordErrors": 3
+    },
+    {
+      "file": "english-01.wav",
+      "group": "english",
+      "language": "hi-IN",
+      "reference": "open source software has now become a viable option to proprietary software",
+      "hypothesis": "Open source software has now become a viable option to proprietary software.",
+      "words": 12,
+      "wordErrors": 0
+    },
+    {
+      "file": "english-02.wav",
+      "group": "english",
+      "language": "hi-IN",
+      "reference": "open source software will free the company from arbitrary software updates of proprietary software",
+      "hypothesis": "Open source software will free the company from arbitrary software updates of proprietary software. हमने अपना पहला note बना लिया।",
+      "words": 14,
+      "wordErrors": 6
+    },
+    {
+      "file": "hindi-01.wav",
+      "group": "hindi",
+      "language": "hi-IN",
+      "reference": "चांद की सतह चट्टानों और धूल से बनी है. चांद की बाहरी परत को क्रस्ट कहते हैं.",
+      "hypothesis": "चाँद की सतह चट्टानों और धूल से बनी है। चाँद की बाहरी परत को क्रस्ट कहते हैं।",
+      "words": 17,
+      "wordErrors": 0
+    },
+    {
+      "file": "hindi-02.wav",
+      "group": "hindi",
+      "language": "hi-IN",
+      "reference": "मनोविज्ञान सहित विज्ञान के सभी मामलों पर अरस्तू के विचारों को स्वीकार किया जाता है।",
+      "hypothesis": "मनोविज्ञान सहित विज्ञान के सभी मामलों पर अरस्तु के विचारों को स्वीकार किया जाता है।",
+      "words": 15,
+      "wordErrors": 1
+    },
+    {
+      "file": "hindi-03.wav",
+      "group": "hindi",
+      "language": "hi-IN",
+      "reference": "वर्तमान में, जो कीड़े अपने पंखों को वापस नहीं मोड़ सकते हैं उनमें केवल ड्रैगनफ़्लाई और मेफलीज़ हैं.",
+      "hypothesis": "वर्तमान में जो कीड़े अपने पंखों को वापस नहीं मोड़ सकते हैं, उनमें केवल ड्रैगनफ्लाई और मेफ्लीज़ हैं।",
+      "words": 18,
+      "wordErrors": 1
+    },
+    {
+      "file": "hindi-04.wav",
+      "group": "hindi",
+      "language": "hi-IN",
+      "reference": "एरोस्मिथ ने अपने दौरे के अपने शेष संगीत कार्यक्रमों को रद्द कर दिया है.",
+      "hypothesis": "एरो स्मिथ ने अपने दौरे के अपने शेष संगीत कार्यक्रमों को रद्द कर दिया है।",
+      "words": 14,
+      "wordErrors": 2
+    },
+    {
+      "file": "hindi-05.wav",
+      "group": "hindi",
+      "language": "hi-IN",
+      "reference": "गीज़ा में मौजूद ग्रेट पिरामिड सात अजूबा में से केवल एक है जो आज भी खड़ा है।",
+      "hypothesis": "गीज़ा में मौजूद ग्रेट पिरामिड सात अजूबों में से केवल एक है जो आज भी खड़ा है।",
+      "words": 17,
+      "wordErrors": 1
+    },
+    {
+      "file": "english-03.wav",
+      "group": "english",
+      "language": "hi-IN",
+      "reference": "Aristotle, a philosopher, theorised that everything is made up of a mixture of one or more of four elements. They were earth, water, air, and fire.",
+      "hypothesis": "Aristotle, a philosopher, theorized that everything is made up of a mixture of one or more of four elements. They were earth, water, air, and fire.",
+      "words": 26,
+      "wordErrors": 1
+    },
+    {
+      "file": "english-04.wav",
+      "group": "english",
+      "language": "hi-IN",
+      "reference": "Casablanca is one of the least interesting places to shop in all of Morocco.",
+      "hypothesis": "Casablanca is one of the least interesting places to shop in all of Morocco.",
+      "words": 14,
+      "wordErrors": 0
+    },
+    {
+      "file": "english-05.wav",
+      "group": "english",
+      "language": "hi-IN",
+      "reference": "Ancient cultures and tribes began to keep them for easy access to milk, hair, meat, and skins.",
+      "hypothesis": "Ancient cultures and tribes began to keep them for easy access to milk, hair, meat, and skins.",
+      "words": 17,
+      "wordErrors": 0
+    },
+    {
+      "file": "english-06.wav",
+      "group": "english",
+      "language": "hi-IN",
+      "reference": "Using ships to transport goods is by far the most efficient way to move large amounts of people and goods across oceans.",
+      "hypothesis": "Using ships to transport goods is by far the most efficient way to move large amounts of people and goods across oceans.",
+      "words": 22,
+      "wordErrors": 0
+    },
+    {
+      "file": "english-07.wav",
+      "group": "english",
+      "language": "hi-IN",
+      "reference": "The term safari in popular use refers to overland travel to view the stunning African wildlife, particularly on savanna.",
+      "hypothesis": "The term safari in popular use refers to overland travel to view the stunning African wildlife, particularly on savanna.",
+      "words": 19,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-01.wav",
+      "group": "code-mixed, noisy",
+      "language": "hi-IN",
+      "reference": "निम्न link पर उपलब्ध video देखें यह spoken tutorial project को सारांशित करता है",
+      "hypothesis": "निम्न लिंक पर उपलब्ध video देखें। यह spoken tutorial project को सारांशित करता है।",
+      "words": 14,
+      "wordErrors": 1
+    },
+    {
+      "file": "code-mixed-02.wav",
+      "group": "code-mixed, noisy",
+      "language": "hi-IN",
+      "reference": "main menu से tools और address book पर click करें",
+      "hypothesis": "Main menu से Tools और Address Book पर click करें।",
+      "words": 10,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-03.wav",
+      "group": "code-mixed, noisy",
+      "language": "hi-IN",
+      "reference": "फिर perform these actions field में option को move message to में बदलें",
+      "hypothesis": "फिर, 'Perform these actions' field में option को 'Move message to' में बदलें।",
+      "words": 13,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-04.wav",
+      "group": "code-mixed, noisy",
+      "language": "hi-IN",
+      "reference": "menu bar में file menu पर click करें और फिर print पर click करें",
+      "hypothesis": "menu bar में file menu पर click करें और फिर print पर click करें।",
+      "words": 14,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-05.wav",
+      "group": "code-mixed, noisy",
+      "language": "hi-IN",
+      "reference": "structure को ठीक से align करने के लिए toolbar पर relayout the structure button पर click करें",
+      "hypothesis": "structure को ठीक से align करने के लिए toolbar पर 'Relayout the Structure' button पर click करें।",
+      "words": 17,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-06.wav",
+      "group": "code-mixed, noisy",
+      "language": "hi-IN",
+      "reference": "outline view प्रत्येक slide के outline format में विषय शीर्षक bulleted और क्रमांकित सूचियाँ बताता है",
+      "hypothesis": "Outline view प्रत्येक slide के outline format में विषय शीर्षक, bulleted और क्रमांकित सूचियाँ बताता है।",
+      "words": 16,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-07.wav",
+      "group": "code-mixed, noisy",
+      "language": "hi-IN",
+      "reference": "smiles बनाने के लिए मैं templates menu से alkaloid morphine load करूँगी",
+      "hypothesis": "Smiles बनाने के लिए मैं templates menu से alkaloid morphine load करूँगी।",
+      "words": 12,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-08.wav",
+      "group": "code-mixed, noisy",
+      "language": "hi-IN",
+      "reference": "area पर click करें area dialog box प्रदर्शित होता है",
+      "hypothesis": "Area पर click करें। Area dialog box प्रदर्शित होता है।",
+      "words": 10,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-09.wav",
+      "group": "code-mixed, noisy",
+      "language": "hi-IN",
+      "reference": "अब हम libreoffice writer पर spoken tutorial की समाप्ति पर आते हैं",
+      "hypothesis": "अब हम LibreOffice Writer पर spoken tutorial की समाप्ति पर आते हैं।",
+      "words": 12,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-10.wav",
+      "group": "code-mixed, noisy",
+      "language": "hi-IN",
+      "reference": "आपके द्वारा चुनित सभी animation का preview अब मुख्य main पर play होगा",
+      "hypothesis": "आपके द्वारा चुनीत सभी animation का preview अब मुख्य pane पर play होगा।",
+      "words": 13,
+      "wordErrors": 2
+    },
+    {
+      "file": "code-mixed-11.wav",
+      "group": "code-mixed, noisy",
+      "language": "hi-IN",
+      "reference": "libreoffice impress में slide बनाने पर spoken tutorial में आपका स्वागत है",
+      "hypothesis": "LibreOffice Impress में slide बनाने पर spoken tutorial में आपका स्वागत है।",
+      "words": 12,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-12.wav",
+      "group": "code-mixed, noisy",
+      "language": "hi-IN",
+      "reference": "मुख्य menu में format और character पर click करें",
+      "hypothesis": "मुख्य menu में format और character पर click करें।",
+      "words": 9,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-13.wav",
+      "group": "code-mixed, noisy",
+      "language": "hi-IN",
+      "reference": "उसके नीचे locale setting field में down arrow पर click करें और फिर english usa option पर click करें",
+      "hypothesis": "उसके नीचे local setting field में down arrow पर click करें और फिर English USA option पर click करें।",
+      "words": 19,
+      "wordErrors": 1
+    },
+    {
+      "file": "code-mixed-14.wav",
+      "group": "code-mixed, noisy",
+      "language": "hi-IN",
+      "reference": "पूर्ण वार्तालाप देखने के लिए corresponding thread के आगे threading symbol पर click करें",
+      "hypothesis": "पूर्ण वार्तालाप देखने के लिए corresponding thread के आगे threading symbol पर click करें।",
+      "words": 14,
+      "wordErrors": 0
+    },
+    {
+      "file": "code-mixed-15.wav",
+      "group": "code-mixed, noisy",
+      "language": "hi-IN",
+      "reference": "हम फिर उनको slide में पुनः व्यवस्थित करने के लिए इन line items को up या down कर सकते हैं",
+      "hypothesis": "हम फिर उनको slide में पुनः व्यवस्थित करने के लिए inline items को up. या",
+      "words": 20,
+      "wordErrors": 6
+    },
+    {
+      "file": "code-mixed-16.wav",
+      "group": "code-mixed, noisy",
+      "language": "hi-IN",
+      "reference": "ये main memory के बजाए register memory में संचित होते हैं",
+      "hypothesis": "ये main memory के बजाय register memory में संचित होते हैं।",
+      "words": 11,
+      "wordErrors": 1
+    },
+    {
+      "file": "code-mixed-17.wav",
+      "group": "code-mixed, noisy",
+      "language": "hi-IN",
+      "reference": "default रूप से libreoffice impress documents को open documents format में save करता है",
+      "hypothesis": "Default रूप से LibreOffice Impress document को OpenDocument format में save करता है।",
+      "words": 14,
+      "wordErrors": 3
+    },
+    {
+      "file": "code-mixed-01.wav + code-mixed-02.wav",
+      "group": "long pause",
+      "language": "hi-IN",
+      "reference": "निम्न link पर उपलब्ध video देखें यह spoken tutorial project को सारांशित करता है main menu से tools और address book पर click करें",
+      "hypothesis": "निम्न link पर उपलब्ध video देखें। यह spoken tutorial project को सारांशित करता है। Main menu से Tools और Address Book पर click करें।",
+      "words": 24,
+      "wordErrors": 0
+    }
+  ]
+}
