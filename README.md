@@ -116,8 +116,8 @@ this with `GLOBAL_DAILY_MINUTES` and `GLOBAL_MONTHLY_MINUTES`.
 
 ## Known limits
 
-- **Speech is transcribed by Sarvam's hosted API.** A self-hosted Whisper was tried and left out: on an Apple M4,
-  `small` misspelled common Hindi words, and `large-v3-turbo` took about 11 seconds per pass on the CPU.
+- **Speech is transcribed by Sarvam's hosted API.** A self-hosted Whisper was left out after a quick trial: on an
+  Apple M4, `small` misspelled common words, and `large-v3-turbo` took about 11 seconds per pass on the CPU.
 - **Translations are machine-made.** The interface texts come from Sarvam's and Google's language models, with
   corrections by hand, and have not been reviewed by native speakers. For the nine other languages Sarvam can
   transcribe, the menus stay in English.
