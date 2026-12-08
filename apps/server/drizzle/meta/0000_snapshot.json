@@ -1,5 +1,5 @@
 {
-  "id": "b3265619-b2b4-4276-982d-b2099da5b6d7",
+  "id": "c20f47c0-ebf9-4ab0-86d1-329d1eb612e2",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -429,8 +429,7 @@
         },
         "provider": {
           "name": "provider",
-          "type": "provider_id",
-          "typeSchema": "public",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
@@ -581,13 +580,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "provider": {
-          "name": "provider",
-          "type": "provider_id",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
         "audio_ms": {
           "name": "audio_ms",
           "type": "integer",
@@ -709,14 +701,6 @@
     }
   },
   "enums": {
-    "public.provider_id": {
-      "name": "provider_id",
-      "schema": "public",
-      "values": [
-        "sarvam",
-        "whisper"
-      ]
-    },
     "public.revision_kind": {
       "name": "revision_kind",
       "schema": "public",

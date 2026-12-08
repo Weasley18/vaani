@@ -1,5 +1,5 @@
 import type { FastifyBaseLogger } from 'fastify';
-import { msToChunks, type LiveErrorCode, type ProviderId } from '@vaani/shared';
+import { msToChunks, type LiveErrorCode } from '@vaani/shared';
 import type { Usage } from '../metrics/usage.ts';
 import type { AudioStore } from '../sessions/audio-store.ts';
 import { toSessionSummary } from '../sessions/mappers.ts';
@@ -20,7 +20,7 @@ export class ConnectionRefused extends Error {
 }
 
 interface Options {
-  providers: Map<ProviderId, TranscriptionProvider>;
+  provider: TranscriptionProvider | null;
   store: RecordingStore;
   audioStore: AudioStore;
   usage: Usage;
@@ -77,7 +77,7 @@ export class LiveSessions {
   }
 
   private async startStored(sessionId: string, userId: string, client: ClientConnection) {
-    const { store, providers, usage, maxRecordingMs, maxSessions } = this.options;
+    const { store, provider, usage, maxRecordingMs, maxSessions } = this.options;
     const stored = await store.load(sessionId, userId);
     if (!stored) throw new ConnectionRefused('session_not_found', 'This recording does not exist.');
 
@@ -92,8 +92,7 @@ export class LiveSessions {
     if (session.status !== 'created' && !resumable) {
       throw new ConnectionRefused('session_not_resumable', 'This recording has already ended.');
     }
-    const provider = providers.get(session.provider);
-    if (!provider) throw new ConnectionRefused('provider_unavailable', 'This speech engine is not available.');
+    if (!provider) throw new ConnectionRefused('provider_unavailable', 'This server has no Sarvam API key.');
 
     for (const other of this.active.values()) {
       if (other.userId !== userId) continue;

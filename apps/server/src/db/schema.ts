@@ -15,14 +15,13 @@ import {
   unique,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { PROVIDER_IDS, STORED_STATUSES, TRANSCRIPTION_MODES, type LanguageCode } from '@vaani/shared';
+import { STORED_STATUSES, TRANSCRIPTION_MODES, type LanguageCode } from '@vaani/shared';
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
 
 export const sessionStatus = pgEnum('session_status', STORED_STATUSES);
 export const transcriptionMode = pgEnum('transcription_mode', TRANSCRIPTION_MODES);
-export const providerId = pgEnum('provider_id', PROVIDER_IDS);
 export const segmentKind = pgEnum('segment_kind', ['speech', 'gap']);
 export const revisionKind = pgEnum('revision_kind', ['original', 'edit', 'restore']);
 
@@ -42,7 +41,7 @@ export const sessions = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     title: text('title').notNull(),
     status: sessionStatus('status').notNull().default('created'),
-    provider: providerId('provider').notNull(),
+    provider: text('provider').notNull(),
     model: text('model').notNull(),
     mode: transcriptionMode('mode').notNull(),
     language: text('language').$type<LanguageCode>().notNull(),
@@ -152,7 +151,6 @@ export const usageLedger = pgTable(
   {
     id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
     userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
-    provider: providerId('provider').notNull(),
     audioMs: integer('audio_ms').notNull(),
     createdAt: timestamptz('created_at').notNull().defaultNow(),
   },

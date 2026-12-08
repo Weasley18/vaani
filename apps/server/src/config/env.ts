@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { PROVIDER_IDS } from '@vaani/shared';
 
 const minutes = (fallback: number) =>
   z.coerce
@@ -24,12 +23,10 @@ const envSchema = z.object({
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
   WEB_DIST: optionalString,
 
-  DEFAULT_PROVIDER: z.enum(PROVIDER_IDS).default('sarvam'),
   SARVAM_API_KEY: optionalString,
   SARVAM_WS_URL: z.string().default('wss://api.sarvam.ai/speech-to-text-realtime/ws'),
   SARVAM_MODEL: z.string().default('saaras:v4'),
   SARVAM_INR_PER_MINUTE: z.coerce.number().min(0).default(0.49),
-  WHISPER_WS_URL: optionalString,
 
   MAX_RECORDING_MINUTES: minutes(10),
   USER_DAILY_MINUTES: minutes(15),

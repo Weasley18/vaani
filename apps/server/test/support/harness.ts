@@ -12,7 +12,7 @@ import {
 import { buildApp } from '../../src/app.ts';
 import { loadEnv } from '../../src/config/env.ts';
 import type { Database } from '../../src/db/client.ts';
-import { createProviders } from '../../src/transcription/providers/index.ts';
+import { createSarvamProvider } from '../../src/transcription/providers/sarvam.ts';
 import type { LiveSessionTiming } from '../../src/transcription/live-session.ts';
 import type { FakeSarvam } from './fake-sarvam.ts';
 
@@ -42,7 +42,7 @@ export async function startApp(options: {
   const app = await buildApp({
     env,
     db: options.db,
-    providers: createProviders(env),
+    provider: createSarvamProvider(env),
     timing: { ...FAST_TIMING, ...options.timing },
     logger: process.env.TEST_LOG ? { level: process.env.TEST_LOG } : false,
   });

@@ -2,8 +2,8 @@ import {
   LANGUAGES,
   LANGUAGE_CODES,
   MODE_INFO,
+  TRANSCRIPTION_MODES,
   type LanguageCode,
-  type ProviderId,
   type TranscriptionMode,
 } from '@vaani/shared';
 import { Mic } from 'lucide-react';
@@ -18,31 +18,28 @@ import { recorder } from '@/recording/use-recorder';
 const LANGUAGE_OPTIONS = LANGUAGE_CODES.map((value) => ({ value, label: LANGUAGES[value] }));
 
 export function Setup({ initialMode }: { initialMode: TranscriptionMode }) {
-  const { engines, remainingMs, maxRecordingMs, audioRetentionDays } = useConfig();
-  const [engineId, setEngineId] = useState<ProviderId | undefined>(engines[0]?.id);
-  const [chosenMode, setMode] = useState(initialMode);
+  const { canRecord, remainingMs, maxRecordingMs, audioRetentionDays } = useConfig();
+  const [mode, setMode] = useState(initialMode);
   const [language, setLanguage] = useState<LanguageCode>('auto');
   const [keepAudio, setKeepAudio] = useState(false);
 
-  const engine = engines.find((candidate) => candidate.id === engineId);
-  if (!engine) {
+  if (!canRecord) {
     return (
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">No speech engine is set up</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Sarvam is not set up</h1>
         <p className="mt-1 text-pencil">
           Set <code>SARVAM_API_KEY</code> on the server and restart it. Saved transcripts are still available.
         </p>
       </div>
     );
   }
-  const mode = engine.modes.includes(chosenMode) ? chosenMode : engine.modes[0]!;
   const available = Math.min(remainingMs, maxRecordingMs);
 
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        void recorder.start({ title: defaultTitle(), mode, language, keepAudio, provider: engine.id });
+        void recorder.start({ title: defaultTitle(), mode, language, keepAudio });
       }}
     >
       <h1 className="text-2xl font-semibold tracking-tight">New recording</h1>
@@ -54,7 +51,7 @@ export function Setup({ initialMode }: { initialMode: TranscriptionMode }) {
         onValueChange={(value) => setMode(value as TranscriptionMode)}
         className="mt-6 divide-y divide-line border-y border-line"
       >
-        {engine.modes.map((option) => (
+        {TRANSCRIPTION_MODES.map((option) => (
           <label
             key={option}
             className="grid cursor-pointer grid-cols-[auto_1fr] items-baseline gap-x-3 py-2.5 sm:grid-cols-[auto_1fr_auto]"
@@ -79,17 +76,6 @@ export function Setup({ initialMode }: { initialMode: TranscriptionMode }) {
           Language
           <Select<LanguageCode> label="Language" value={language} options={LANGUAGE_OPTIONS} onChange={setLanguage} />
         </label>
-        {engines.length > 1 && (
-          <label className="flex items-center gap-2.5">
-            Engine
-            <Select<ProviderId>
-              label="Engine"
-              value={engine.id}
-              options={engines.map(({ id, label }) => ({ value: id, label }))}
-              onChange={setEngineId}
-            />
-          </label>
-        )}
         <label className="flex cursor-pointer items-center gap-2.5">
           <Switch.Root
             checked={keepAudio}
@@ -113,9 +99,7 @@ export function Setup({ initialMode }: { initialMode: TranscriptionMode }) {
         </p>
       </div>
       <p className="mt-6 max-w-prose text-sm text-pencil">
-        {engine.selfHosted
-          ? 'Your voice is transcribed on this server and is not sent to anyone else.'
-          : 'Your voice is sent to Sarvam AI to be transcribed.'}{' '}
+        Your voice is sent to Sarvam AI to be transcribed.{' '}
         {keepAudio
           ? `A copy is stored with the transcript and deleted after ${audioRetentionDays} days, or when you delete the recording.`
           : 'Only the text is stored, not the audio.'}

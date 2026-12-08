@@ -1,4 +1,4 @@
-import type { EngineInfo, LanguageCode, TranscriptionMode } from '@vaani/shared';
+import type { LanguageCode, TranscriptionMode } from '@vaani/shared';
 
 /**
  * A provider turns one contiguous run of audio into utterances. It knows nothing about recordings,
@@ -6,7 +6,8 @@ import type { EngineInfo, LanguageCode, TranscriptionMode } from '@vaani/shared'
  * by opening another stream.
  */
 export interface TranscriptionProvider {
-  readonly info: EngineInfo;
+  readonly name: string;
+  readonly model: string;
   /** Resolves once the engine is ready for audio. Rejects with a ProviderError. */
   openStream(options: StreamOptions, events: StreamEvents): Promise<ProviderStream>;
 }

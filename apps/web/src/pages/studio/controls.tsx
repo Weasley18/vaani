@@ -1,4 +1,4 @@
-import { MODE_INFO, isLive, type TranscriptionMode } from '@vaani/shared';
+import { MODE_INFO, TRANSCRIPTION_MODES, isLive, type TranscriptionMode } from '@vaani/shared';
 import { Pause, Play, Square } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Elapsed } from '@/components/elapsed';
@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Waveform } from '@/components/waveform';
 import { cn } from '@/lib/cn';
-import { useConfig } from '@/lib/config';
 import { formatClock } from '@/lib/format';
 import type { RecorderSnapshot } from '@/recording/recorder';
 import { recorder } from '@/recording/use-recorder';
@@ -16,9 +15,7 @@ const DEAD_MICROPHONE_LEVELS = 200;
 const ENDING_SOON_MS = 60_000;
 
 export function Controls({ snapshot }: { snapshot: RecorderSnapshot }) {
-  const { state, intent, speaking, mode, pendingMode, session } = snapshot;
-  const { engines } = useConfig();
-  const modes = engines.find((engine) => engine.id === session?.provider)?.modes ?? [mode];
+  const { state, intent, speaking, mode, pendingMode } = snapshot;
   const running = intent === 'recording' && isLive(state);
   const controllable = state === 'RECORDING' || state === 'PAUSED' || state === 'RECONNECTING';
   const togglePause = () => void (intent === 'paused' ? recorder.resume() : recorder.pause());
@@ -58,7 +55,7 @@ export function Controls({ snapshot }: { snapshot: RecorderSnapshot }) {
           <Select<TranscriptionMode>
             label="Written as"
             value={pendingMode ?? mode}
-            options={modes.map((value) => ({
+            options={TRANSCRIPTION_MODES.map((value) => ({
               value,
               label: MODE_INFO[value].label,
               description: MODE_INFO[value].description,

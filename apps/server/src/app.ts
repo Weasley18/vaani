@@ -6,7 +6,7 @@ import websocket from '@fastify/websocket';
 import Fastify, { type FastifyError, type FastifyServerOptions } from 'fastify';
 import { sql } from 'drizzle-orm';
 import { ZodError, z } from 'zod';
-import type { ApiErrorBody, AppConfig, PerformanceReport, ProviderId } from '@vaani/shared';
+import type { ApiErrorBody, AppConfig, PerformanceReport } from '@vaani/shared';
 import type { Env } from './config/env.ts';
 import type { Database } from './db/client.ts';
 import { AppError, notFound } from './errors.ts';
@@ -28,12 +28,12 @@ const HOURLY = 60 * 60_000;
 interface AppOptions {
   env: Env;
   db: Database;
-  providers: Map<ProviderId, TranscriptionProvider>;
+  provider: TranscriptionProvider | null;
   timing?: LiveSessionTiming;
   logger?: FastifyServerOptions['logger'];
 }
 
-export async function buildApp({ env, db, providers, timing = DEFAULT_TIMING, logger = false }: AppOptions) {
+export async function buildApp({ env, db, provider, timing = DEFAULT_TIMING, logger = false }: AppOptions) {
   const app = Fastify({
     logger,
     bodyLimit: 256 * 1024,
@@ -47,7 +47,7 @@ export async function buildApp({ env, db, providers, timing = DEFAULT_TIMING, lo
   const recordingStore = createRecordingStore(db);
   const performance = createPerformanceQueries(db, env.SARVAM_INR_PER_MINUTE);
   const liveSessions = new LiveSessions({
-    providers,
+    provider,
     store: recordingStore,
     audioStore,
     usage,
@@ -106,9 +106,7 @@ export async function buildApp({ env, db, providers, timing = DEFAULT_TIMING, lo
 
   const guestLimit = app.createRateLimit({ max: env.GUESTS_PER_HOUR_PER_IP, timeWindow: HOURLY });
   const appConfig = async (userId: string): Promise<AppConfig> => ({
-    engines: Array.from(providers.values(), (provider) => provider.info).sort(
-      (a, b) => Number(b.id === env.DEFAULT_PROVIDER) - Number(a.id === env.DEFAULT_PROVIDER),
-    ),
+    canRecord: provider !== null,
     maxRecordingMs: env.MAX_RECORDING_MINUTES,
     audioRetentionDays: env.AUDIO_RETENTION_DAYS,
     remainingMs: await usage.remainingForUser(userId),
@@ -150,8 +148,7 @@ export async function buildApp({ env, db, providers, timing = DEFAULT_TIMING, lo
         audioStore,
         performance,
         liveSessions,
-        providers,
-        defaultProvider: env.DEFAULT_PROVIDER,
+        provider,
       });
     });
   });

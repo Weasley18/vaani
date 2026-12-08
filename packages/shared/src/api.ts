@@ -1,8 +1,5 @@
 import type { LanguageCode, TranscriptionMode } from './modes.ts';
 
-export const PROVIDER_IDS = ['sarvam', 'whisper'] as const;
-export type ProviderId = (typeof PROVIDER_IDS)[number];
-
 export const STORED_STATUSES = ['created', 'recording', 'completed', 'interrupted', 'failed'] as const;
 export type StoredStatus = (typeof STORED_STATUSES)[number];
 
@@ -16,7 +13,7 @@ export interface SessionSummary {
   id: string;
   title: string;
   status: StoredStatus;
-  provider: ProviderId;
+  provider: string;
   model: string;
   mode: TranscriptionMode;
   language: LanguageCode;
@@ -96,16 +93,9 @@ export interface SessionMetrics {
   errorCount: number;
 }
 
-export interface EngineInfo {
-  id: ProviderId;
-  label: string;
-  model: string;
-  modes: TranscriptionMode[];
-  selfHosted: boolean;
-}
-
 export interface AppConfig {
-  engines: EngineInfo[];
+  /** False when the server has no Sarvam API key. */
+  canRecord: boolean;
   maxRecordingMs: number;
   audioRetentionDays: number;
   /** What this visitor can still record today, after personal and site-wide limits. */
@@ -124,7 +114,6 @@ export interface PerformanceReport {
     estimatedCostInr: number;
   };
   latency: Array<{
-    provider: ProviderId;
     model: string;
     utterances: number;
     firstPartialP50Ms: number | null;
@@ -132,7 +121,7 @@ export interface PerformanceReport {
     finalizationP50Ms: number | null;
     finalizationP95Ms: number | null;
   }>;
-  recent: Array<{ id: string; title: string; createdAt: string; provider: ProviderId; metrics: SessionMetrics }>;
+  recent: Array<{ id: string; title: string; createdAt: string; metrics: SessionMetrics }>;
   server: { activeSessions: number; maxSessions: number; dailyBudgetUsedMs: number; dailyBudgetMs: number };
 }
 

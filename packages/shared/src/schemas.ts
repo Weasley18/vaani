@@ -3,7 +3,7 @@
  * which is why they have their own entry point and stay out of its bundle.
  */
 import { z } from 'zod';
-import { EXPORT_FORMATS, PROVIDER_IDS, SORT_OPTIONS, STORED_STATUSES } from './api.ts';
+import { EXPORT_FORMATS, SORT_OPTIONS, STORED_STATUSES } from './api.ts';
 import { LANGUAGE_CODES, TRANSCRIPTION_MODES } from './modes.ts';
 
 const title = z.string().trim().min(1).max(200);
@@ -12,7 +12,6 @@ export const createSessionSchema = z.object({
   title: title.optional(),
   mode: z.enum(TRANSCRIPTION_MODES).default('codemix'),
   language: z.enum(LANGUAGE_CODES).default('auto'),
-  provider: z.enum(PROVIDER_IDS).optional(),
   keepAudio: z.boolean().default(false),
 });
 export type CreateSessionInput = z.input<typeof createSessionSchema>;

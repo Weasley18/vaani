@@ -146,7 +146,7 @@ export class LiveSession {
     this.userId = stored.session.userId;
     this.mode = stored.session.mode;
     this.deps = deps;
-    this.log = deps.log.child({ sessionId: this.id, provider: deps.provider.info.id });
+    this.log = deps.log.child({ sessionId: this.id });
     this.allowanceMs = limits.allowanceMs;
     this.limitReason = limits.reason;
 
@@ -240,13 +240,8 @@ export class LiveSession {
   }
 
   setMode(mode: TranscriptionMode) {
-    if (!this.deps.provider.info.modes.includes(mode)) {
-      this.sendError('invalid_message', 'This engine does not support that mode.', false);
-    } else if (this.stream) {
-      this.stream.setMode(mode);
-    } else {
-      this.applyMode(mode);
-    }
+    if (this.stream) this.stream.setMode(mode);
+    else this.applyMode(mode);
   }
 
   /** Transcribes what is still buffered, stores it and closes the recording. Resolves when all of it is done. */
@@ -559,8 +554,7 @@ export class LiveSession {
   private async recordUsage() {
     const audioMs = this.unrecordedUsageMs;
     if (audioMs === 0) return;
-    const entry = { userId: this.userId, provider: this.deps.provider.info.id, audioMs };
-    this.usageEntry = await this.deps.usage.record(this.usageEntry, entry);
+    this.usageEntry = await this.deps.usage.record(this.usageEntry, { userId: this.userId, audioMs });
     this.unrecordedUsageMs -= audioMs;
   }
 
@@ -598,7 +592,7 @@ export class LiveSession {
       this.setState('FAILED');
       this.release();
     }
-    this.sendError(code, message, true);
+    this.send({ type: 'session.error', code, message, fatal: true });
     this.client?.close('finished');
   }
 
@@ -644,10 +638,6 @@ export class LiveSession {
 
   private send(message: ServerMessage) {
     this.client?.send(message);
-  }
-
-  private sendError(code: LiveErrorCode, message: string, fatal: boolean) {
-    this.send({ type: 'session.error', code, message, fatal });
   }
 }
 

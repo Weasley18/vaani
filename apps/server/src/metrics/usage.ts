@@ -1,5 +1,4 @@
 import { and, eq, gte, sql, sum } from 'drizzle-orm';
-import type { ProviderId } from '@vaani/shared';
 import type { Env } from '../config/env.ts';
 import type { Database } from '../db/client.ts';
 import { usageLedger } from '../db/schema.ts';
@@ -48,7 +47,7 @@ export function createUsage(db: Database, limits: UsageLimits) {
     },
 
     /** Adds to the recording's ledger entry, creating it the first time. */
-    async record(entryId: number | null, usage: { userId: string; provider: ProviderId; audioMs: number }) {
+    async record(entryId: number | null, usage: { userId: string; audioMs: number }) {
       if (entryId !== null) {
         await db
           .update(usageLedger)

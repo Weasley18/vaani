@@ -2,7 +2,6 @@ import { and, asc, count, desc, eq, exists, ilike, ne, or, sql, type SQL } from 
 import type { z } from 'zod';
 import {
   orderSegments,
-  type CreateSessionInput,
   type SessionDetail,
   type SessionPage,
   type SessionSummary,
@@ -26,11 +25,7 @@ const ORDER: Record<SortOption, SQL[]> = {
   title: [asc(sql`lower(${sessions.title})`), asc(sessions.id)],
 };
 
-type NewSession = Omit<z.output<typeof createSessionSchema>, 'provider'> & {
-  userId: string;
-  provider: NonNullable<CreateSessionInput['provider']>;
-  model: string;
-};
+type NewSession = z.output<typeof createSessionSchema> & { userId: string; provider: string; model: string };
 
 export type SessionRepository = ReturnType<typeof createSessionRepository>;
 

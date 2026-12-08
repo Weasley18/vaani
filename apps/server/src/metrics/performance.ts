@@ -31,7 +31,6 @@ export function createPerformanceQueries(db: Database, inrPerMinute: number) {
         id: sessions.id,
         title: sessions.title,
         createdAt: sessions.createdAt,
-        provider: sessions.provider,
         audioMs: sessions.durationMs,
         counters: sessionMetrics,
         firstPartialMs: perSession.firstPartialMs,
@@ -61,16 +60,13 @@ export function createPerformanceQueries(db: Database, inrPerMinute: number) {
             clientReconnects: total(sessionMetrics.clientReconnects),
             providerReconnects: total(sessionMetrics.providerReconnects),
             errors: total(sessionMetrics.errorCount),
-            estimatedCostInr: total(
-              sql`case when ${sessions.provider} = 'sarvam' then ${sessionMetrics.billedAudioMs} / 60000.0 * ${inrPerMinute}::float8 else 0 end`,
-            ),
+            estimatedCostInr: total(sql`${sessionMetrics.billedAudioMs} / 60000.0 * ${inrPerMinute}::float8`),
           })
           .from(sessions)
           .innerJoin(sessionMetrics, eq(sessionMetrics.sessionId, sessions.id))
           .where(eq(sessions.userId, userId)),
         db
           .select({
-            provider: sessions.provider,
             model: sessions.model,
             utterances: sql<number>`count(*)::int`,
             firstPartialP50Ms: percentile(0.5, segments.firstPartialMs),
@@ -81,7 +77,7 @@ export function createPerformanceQueries(db: Database, inrPerMinute: number) {
           .from(segments)
           .innerJoin(sessions, eq(sessions.id, segments.sessionId))
           .where(and(eq(sessions.userId, userId), eq(segments.kind, 'speech')))
-          .groupBy(sessions.provider, sessions.model),
+          .groupBy(sessions.model),
         selectMetrics()
           .where(and(eq(sessions.userId, userId), ne(sessions.status, 'created')))
           .orderBy(desc(sessions.createdAt))
@@ -94,7 +90,6 @@ export function createPerformanceQueries(db: Database, inrPerMinute: number) {
           id: row.id,
           title: row.title,
           createdAt: row.createdAt.toISOString(),
-          provider: row.provider,
           metrics: toMetrics(row),
         })),
       };

@@ -1,6 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import type { ProviderId } from '@vaani/shared';
 import {
   createSessionSchema,
   exportSchema,
@@ -23,8 +22,7 @@ interface Deps {
   audioStore: AudioStore;
   performance: PerformanceQueries;
   liveSessions: LiveSessions;
-  providers: Map<ProviderId, TranscriptionProvider>;
-  defaultProvider: ProviderId;
+  provider: TranscriptionProvider | null;
 }
 
 const sessionParams = z.object({ id: z.uuid() });
@@ -35,18 +33,13 @@ const revisionParams = sessionParams.extend({ revisionId: z.uuid() });
 const MAX_AUDIO_RANGE_BYTES = 1_000_000;
 
 export function registerSessionRoutes(app: FastifyInstance, deps: Deps) {
-  const { repository, revisions, audioStore, performance, liveSessions, providers } = deps;
+  const { repository, revisions, audioStore, performance, liveSessions, provider } = deps;
 
   app.post('/api/sessions', async (request, reply) => {
     const input = createSessionSchema.parse(request.body ?? {});
-    const provider = providers.get(input.provider ?? deps.defaultProvider);
-    if (!provider) throw new AppError(503, 'provider_unavailable', 'This speech engine is not set up on the server.');
-    const { id, label, model, modes } = provider.info;
-    if (!modes.includes(input.mode)) {
-      throw new AppError(400, 'mode_unsupported', `${label} does not support this transcription mode.`);
-    }
+    if (!provider) throw new AppError(503, 'provider_unavailable', 'This server has no Sarvam API key.');
     reply.code(201);
-    return repository.create({ ...input, userId: request.userId, provider: id, model });
+    return repository.create({ ...input, userId: request.userId, provider: provider.name, model: provider.model });
   });
 
   app.get('/api/sessions', async (request) =>

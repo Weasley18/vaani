@@ -1,5 +1,6 @@
 import { WebSocket } from 'ws';
-import { TRANSCRIPTION_MODES, type TranscriptionMode } from '@vaani/shared';
+import type { TranscriptionMode } from '@vaani/shared';
+import type { Env } from '../../config/env.ts';
 import { errorFromClose, errorFromMessage, parseSarvamMessage } from './sarvam-messages.ts';
 import {
   ProviderError,
@@ -14,21 +15,21 @@ const END_TIMEOUT_MS = 8_000;
 /** Sarvam drops a connection after 60 s without traffic. */
 const KEEPALIVE_MS = 20_000;
 
-export interface SarvamConfig {
+interface SarvamConfig {
   apiKey: string;
   url: string;
   model: string;
 }
 
-export function createSarvamProvider(config: SarvamConfig): TranscriptionProvider {
+/** Returns null without an API key: the app still runs, but cannot record. */
+export function createSarvamProvider(
+  env: Pick<Env, 'SARVAM_API_KEY' | 'SARVAM_WS_URL' | 'SARVAM_MODEL'>,
+): TranscriptionProvider | null {
+  if (!env.SARVAM_API_KEY) return null;
+  const config = { apiKey: env.SARVAM_API_KEY, url: env.SARVAM_WS_URL, model: env.SARVAM_MODEL };
   return {
-    info: {
-      id: 'sarvam',
-      label: 'Sarvam Saaras',
-      model: config.model,
-      modes: [...TRANSCRIPTION_MODES],
-      selfHosted: false,
-    },
+    name: 'sarvam',
+    model: config.model,
     openStream: (options, events) => SarvamStream.open(config, options, events),
   };
 }

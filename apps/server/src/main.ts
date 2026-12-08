@@ -2,17 +2,17 @@ import { buildApp } from './app.ts';
 import { loadEnv } from './config/env.ts';
 import { createDatabase } from './db/client.ts';
 import { runMigrations } from './db/migrate.ts';
-import { createProviders } from './transcription/providers/index.ts';
+import { createSarvamProvider } from './transcription/providers/sarvam.ts';
 
 const env = loadEnv();
 await runMigrations(env.DATABASE_URL);
 
 const { db, pool } = createDatabase(env.DATABASE_URL);
-const providers = createProviders(env);
+const provider = createSarvamProvider(env);
 const app = await buildApp({
   env,
   db,
-  providers,
+  provider,
   logger: {
     level: env.LOG_LEVEL,
     ...(env.NODE_ENV === 'development' ? { transport: { target: 'pino-pretty' } } : {}),
@@ -23,9 +23,7 @@ const app = await buildApp({
 pool.on('error', (error) => app.log.warn({ err: error }, 'idle database connection failed'));
 app.addHook('onClose', () => pool.end());
 
-if (!providers.has(env.DEFAULT_PROVIDER)) {
-  app.log.warn({ provider: env.DEFAULT_PROVIDER }, 'the default speech engine is not configured; recording will not work');
-}
+if (!provider) app.log.warn('SARVAM_API_KEY is not set; recording will not work');
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {

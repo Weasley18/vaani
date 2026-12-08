@@ -1,5 +1,4 @@
 CREATE EXTENSION IF NOT EXISTS pg_trgm;--> statement-breakpoint
-CREATE TYPE "public"."provider_id" AS ENUM('sarvam', 'whisper');--> statement-breakpoint
 CREATE TYPE "public"."revision_kind" AS ENUM('original', 'edit', 'restore');--> statement-breakpoint
 CREATE TYPE "public"."segment_kind" AS ENUM('speech', 'gap');--> statement-breakpoint
 CREATE TYPE "public"."session_status" AS ENUM('created', 'recording', 'completed', 'interrupted', 'failed');--> statement-breakpoint
@@ -59,7 +58,7 @@ CREATE TABLE "transcription_sessions" (
 	"user_id" uuid NOT NULL,
 	"title" text NOT NULL,
 	"status" "session_status" DEFAULT 'created' NOT NULL,
-	"provider" "provider_id" NOT NULL,
+	"provider" text NOT NULL,
 	"model" text NOT NULL,
 	"mode" "transcription_mode" NOT NULL,
 	"language" text NOT NULL,
@@ -74,7 +73,6 @@ CREATE TABLE "transcription_sessions" (
 CREATE TABLE "usage_ledger" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "usage_ledger_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"user_id" uuid,
-	"provider" "provider_id" NOT NULL,
 	"audio_ms" integer NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "usage_audio_check" CHECK ("usage_ledger"."audio_ms" > 0)

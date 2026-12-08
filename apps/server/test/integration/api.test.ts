@@ -35,7 +35,7 @@ describe('guest sessions', () => {
     expect(cookie).toContain('SameSite=Lax');
     const again = await fetch(`${origin}/api/guest`, { method: 'POST', headers: { origin, cookie: cookie.split(';')[0]! } });
     expect(again.headers.getSetCookie()).toEqual([]);
-    expect((await again.json()) as AppConfig).toMatchObject({ engines: [{ id: 'sarvam', model: 'saaras:v4' }] });
+    expect((await again.json()) as AppConfig).toMatchObject({ canRecord: true });
   });
 
   it('turns away requests without a guest or from another site', async () => {
@@ -249,7 +249,7 @@ describe('performance report', () => {
     const report = await guest.json<PerformanceReport>('GET', '/api/performance');
     expect(report.totals).toMatchObject({ sessions: 2, audioMs: 6000, billedAudioMs: 6000, lostAudioMs: 0 });
     expect(report.totals.estimatedCostInr).toBeCloseTo(0.1 * 0.49, 5);
-    expect(report.latency).toMatchObject([{ provider: 'sarvam', utterances: 3 }]);
+    expect(report.latency).toMatchObject([{ model: 'saaras:v4', utterances: 3 }]);
     expect(report.latency[0]!.finalizationP50Ms).toBeGreaterThanOrEqual(0);
     expect(report.recent).toHaveLength(2);
   });

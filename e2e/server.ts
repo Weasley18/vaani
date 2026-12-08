@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { buildApp } from '../apps/server/src/app.ts';
 import { loadEnv } from '../apps/server/src/config/env.ts';
-import { createProviders } from '../apps/server/src/transcription/providers/index.ts';
+import { createSarvamProvider } from '../apps/server/src/transcription/providers/sarvam.ts';
 import { createTestDatabase } from '../apps/server/test/support/database.ts';
 import { FakeSarvam } from '../apps/server/test/support/fake-sarvam.ts';
 
@@ -39,7 +39,7 @@ const env = loadEnv({
   GLOBAL_DAILY_MINUTES: '600',
   GLOBAL_MONTHLY_MINUTES: '600',
 });
-const app = await buildApp({ env, db, providers: createProviders(env) });
+const app = await buildApp({ env, db, provider: createSarvamProvider(env) });
 await app.listen({ host: '127.0.0.1', port: Number(process.env.PORT ?? 4100) });
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
