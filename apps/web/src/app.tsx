@@ -1,0 +1,52 @@
+import { useQuery } from '@tanstack/react-query';
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router';
+import { Toaster } from 'sonner';
+import { Shell } from './components/shell.tsx';
+import { Button } from './components/ui/button.tsx';
+import { Notice } from './components/notice.tsx';
+import { ConfigContext } from './lib/config.ts';
+import { api } from './lib/api.ts';
+import { HistoryPage } from './pages/history.tsx';
+import { NotFoundPage } from './pages/not-found.tsx';
+import { StudioPage } from './pages/studio.tsx';
+
+const EditorPage = lazy(() => import('./pages/editor.tsx'));
+
+export function App() {
+  const config = useQuery({ queryKey: ['config'], queryFn: api.signIn, staleTime: 60_000 });
+
+  if (config.isPending) return null;
+  if (!config.data) {
+    return (
+      <main className="mx-auto max-w-lg px-5 py-24">
+        <Notice title="Vaani could not be loaded" tone="problem">
+          <p>{config.error?.message}</p>
+          <Button className="mt-3" onClick={() => config.refetch()}>
+            Try again
+          </Button>
+        </Notice>
+      </main>
+    );
+  }
+  return (
+    <ConfigContext value={config.data}>
+      <BrowserRouter>
+        <Shell>
+          <Suspense>
+            <Routes>
+              <Route index element={<StudioPage />} />
+              <Route path="history" element={<HistoryPage />} />
+              <Route path="transcripts/:id" element={<EditorPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
+        </Shell>
+      </BrowserRouter>
+      <Toaster
+        position="bottom-right"
+        toastOptions={{ className: '!rounded-lg !border-line !bg-sheet !font-sans !text-ink !shadow-lg' }}
+      />
+    </ConfigContext>
+  );
+}

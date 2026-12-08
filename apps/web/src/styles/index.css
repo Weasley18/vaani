@@ -1,0 +1,131 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Two inks on warm paper. Interim text is pencil grey and turns to ink when it is final; blue is for
+ * things you can act on; red only ever means "the microphone is live".
+ */
+:root {
+  --paper: #f6f5f2;
+  --sheet: #fdfcfa;
+  --hover: #ecebe6;
+  --line: #dfdcd5;
+  --ink: #201f1c;
+  --pencil: #69655d;
+  --blue: #27457f;
+  --blue-wash: #e4e9f2;
+  --on-blue: #fdfcfa;
+  --live: #b92f26;
+  --live-wash: #f7e5e2;
+  --warn: #7a5200;
+  --warn-wash: #f6ecd6;
+  color-scheme: light;
+}
+
+.dark {
+  --paper: #171613;
+  --sheet: #1e1d1a;
+  --hover: #292824;
+  --line: #35332e;
+  --ink: #ebe8e1;
+  --pencil: #a7a297;
+  --blue: #9db8ec;
+  --blue-wash: #232b3b;
+  --on-blue: #14181f;
+  --live: #f2776b;
+  --live-wash: #3a211e;
+  --warn: #e3b860;
+  --warn-wash: #33290f;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-pencil: var(--pencil);
+  --color-blue: var(--blue);
+  --color-blue-wash: var(--blue-wash);
+  --color-on-blue: var(--on-blue);
+  --color-live: var(--live);
+  --color-live-wash: var(--live-wash);
+  --color-warn: var(--warn);
+  --color-warn-wash: var(--warn-wash);
+  --font-sans: 'Anek Latin Variable', 'Anek Devanagari Variable', system-ui, sans-serif;
+  /* One typeface drawn for both scripts, so a sentence that switches language keeps an even colour. */
+  --font-text: 'Tiro Devanagari Hindi', 'Noto Serif', Georgia, serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled),
+  [role='menuitem'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--blue) 22%, transparent);
+  }
+}
+
+@utility transcript {
+  font-family: var(--font-text);
+  font-size: 1.1875rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* A textarea that grows with its content: a hidden copy of the text sets the height of the grid cell. */
+.autogrow {
+  display: grid;
+}
+.autogrow::after {
+  content: attr(data-value) ' ';
+  white-space: pre-wrap;
+  visibility: hidden;
+}
+.autogrow > textarea {
+  resize: none;
+  overflow: hidden;
+}
+.autogrow > textarea,
+.autogrow::after {
+  grid-area: 1 / 1;
+  font: inherit;
+  line-height: inherit;
+  overflow-wrap: anywhere;
+}
+
+@keyframes settle {
+  from {
+    color: var(--pencil);
+  }
+}
+.animate-settle {
+  animation: settle 400ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
