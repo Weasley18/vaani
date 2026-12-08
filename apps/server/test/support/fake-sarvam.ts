@@ -23,9 +23,11 @@ export interface Fault {
 }
 
 /**
- * Speaks the wire protocol documented at docs.sarvam.ai for /speech-to-text-realtime/ws, so tests
- * exercise the real provider code. Everything it says is triggered by how much audio it has been
- * sent, never by a clock.
+ * Speaks the wire protocol of Sarvam's /speech-to-text-realtime/ws, so tests exercise the real provider
+ * code. It also copies what the live API was seen to do beyond its documentation: partials come in
+ * bursts that rebuild the sentence word by word, and the socket stays open after session.end.
+ *
+ * Everything it says is triggered by how much audio it has been sent, never by a clock.
  *
  * Test audio is silence whose first sample carries its position in the recording (see `markedChunk`),
  * which is how a replay on a new connection finds its place in the script. Real audio has no marker
@@ -106,7 +108,6 @@ export class FakeSarvam {
           total_utterances: utterances.size,
           audio_duration_s: receivedMs / 1000,
         });
-        socket.close(1000);
       }
       if (message.event !== 'audio_input') return;
 
@@ -132,8 +133,11 @@ export class FakeSarvam {
           open.partialsSent < utterance.partials.length &&
           spoken >= (open.partialsSent + 1) / (utterance.partials.length + 1)
         ) {
-          const text = utterance.partials[open.partialsSent++];
-          emit({ event: 'transcript.partial', utterance_idx: open.index, text, language: utterance.language ?? 'hi-IN' });
+          const words = utterance.partials[open.partialsSent++]!.split(' ');
+          for (let count = 1; count <= words.length; count++) {
+            const text = words.slice(0, count).join(' ');
+            emit({ event: 'transcript.partial', utterance_idx: open.index, text, language: utterance.language ?? 'hi-IN' });
+          }
         }
         if (now >= utterance.endMs) {
           emit({ event: 'vad.speech_end', utterance_idx: open.index, confidence: 0.9 });

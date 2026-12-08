@@ -44,7 +44,9 @@ describe('recording', () => {
     const session = await user.createSession({ title: 'Standup', mode: 'codemix' });
     const recorder = user.connect(session.id);
     await recorder.waitFor('session.started');
-    recorder.sendAudio(0, 3000);
+    recorder.sendAudio(0, 1300);
+    await recorder.waitFor('transcript.partial');
+    recorder.sendAudio(1300, 3000);
 
     const final = await recorder.waitFor('transcript.final');
     const partials = recorder.ofType('transcript.partial');
@@ -124,8 +126,9 @@ describe('provider failures', () => {
     const session = await user.createSession();
     const recorder = user.connect(session.id);
     await recorder.waitFor('session.started');
-    recorder.sendAudio(0, 1500);
+    recorder.sendAudio(0, 1400);
     const interim = await recorder.waitFor('transcript.partial');
+    recorder.sendAudio(1400, 1500);
     await recorder.waitFor('session.reconnecting');
     const discarded = await recorder.waitFor('transcript.discarded');
     expect(discarded.segmentId).toBe(interim.segmentId);

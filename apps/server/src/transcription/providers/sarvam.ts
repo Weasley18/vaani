@@ -14,6 +14,12 @@ const OPEN_TIMEOUT_MS = 8_000;
 const END_TIMEOUT_MS = 8_000;
 /** Sarvam drops a connection after 60 s without traffic. */
 const KEEPALIVE_MS = 20_000;
+/**
+ * About once a second, Sarvam sends the sentence so far as a burst of partials a few milliseconds apart,
+ * growing word by word from near the beginning. Shown as they arrive, the text would shrink and regrow
+ * every second, so only the last partial of a burst is passed on.
+ */
+const PARTIAL_BURST_GAP_MS = 40;
 
 interface SarvamConfig {
   apiKey: string;
@@ -39,6 +45,8 @@ class SarvamStream implements ProviderStream {
   private readonly socket: WebSocket;
   private readonly events: StreamEvents;
   private readonly keepalive: NodeJS.Timeout;
+  private latestPartial: Parameters<StreamEvents['partial']>[0] | null = null;
+  private partialTimer: NodeJS.Timeout | undefined;
   private pendingMode: TranscriptionMode | null = null;
   private fatalError: ProviderError | null = null;
   private finishedCleanly = false;
@@ -146,13 +154,16 @@ class SarvamStream implements ProviderStream {
         this.events.speechEnded(message.utterance_idx);
         break;
       case 'transcript.partial':
-        this.events.partial({
+        this.latestPartial = {
           utterance: message.utterance_idx,
           text: message.text,
           language: message.language ?? null,
-        });
+        };
+        clearTimeout(this.partialTimer);
+        this.partialTimer = setTimeout(() => this.flushPartial(), PARTIAL_BURST_GAP_MS);
         break;
       case 'transcript.final':
+        this.flushPartial();
         this.events.final({
           utterance: message.utterance_idx,
           text: message.text,
@@ -168,7 +179,9 @@ class SarvamStream implements ProviderStream {
         }
         break;
       case 'session.end':
+        // The documentation says the server closes the connection now. It does not.
         this.finishedCleanly = true;
+        this.socket.close();
         break;
       case 'error':
         if (message.is_fatal) this.fatalError = errorFromMessage(message);
@@ -176,8 +189,15 @@ class SarvamStream implements ProviderStream {
     }
   }
 
+  private flushPartial() {
+    clearTimeout(this.partialTimer);
+    if (this.latestPartial) this.events.partial(this.latestPartial);
+    this.latestPartial = null;
+  }
+
   private handleClose(code: number, reason: string) {
     clearInterval(this.keepalive);
+    clearTimeout(this.partialTimer);
     const neverReady = this.onReady !== null;
     if (this.released || neverReady) return;
     this.released = true;
