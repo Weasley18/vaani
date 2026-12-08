@@ -1,0 +1,189 @@
+import { WebSocket } from 'ws';
+import { TRANSCRIPTION_MODES, type TranscriptionMode } from '@vaani/shared';
+import { errorFromClose, errorFromMessage, parseSarvamMessage } from './sarvam-messages.ts';
+import {
+  ProviderError,
+  type ProviderStream,
+  type StreamEvents,
+  type StreamOptions,
+  type TranscriptionProvider,
+} from './types.ts';
+
+const OPEN_TIMEOUT_MS = 8_000;
+const END_TIMEOUT_MS = 8_000;
+/** Sarvam drops a connection after 60 s without traffic. */
+const KEEPALIVE_MS = 20_000;
+
+export interface SarvamConfig {
+  apiKey: string;
+  url: string;
+  model: string;
+}
+
+export function createSarvamProvider(config: SarvamConfig): TranscriptionProvider {
+  return {
+    info: {
+      id: 'sarvam',
+      label: 'Sarvam Saaras',
+      model: config.model,
+      modes: [...TRANSCRIPTION_MODES],
+      selfHosted: false,
+    },
+    openStream: (options, events) => SarvamStream.open(config, options, events),
+  };
+}
+
+class SarvamStream implements ProviderStream {
+  requestId: string | null = null;
+  private readonly socket: WebSocket;
+  private readonly events: StreamEvents;
+  private readonly keepalive: NodeJS.Timeout;
+  private pendingMode: TranscriptionMode | null = null;
+  private fatalError: ProviderError | null = null;
+  private finishedCleanly = false;
+  private released = false;
+
+  static open(config: SarvamConfig, options: StreamOptions, events: StreamEvents): Promise<SarvamStream> {
+    const url = new URL(config.url);
+    url.search = new URLSearchParams({
+      model: config.model,
+      language_code: options.language,
+      mode: options.mode,
+      stream_type: 'balanced',
+      endpointing: 'vad',
+      encoding: 'linear16',
+      sample_rate: '16000',
+      return_timestamps: 'true',
+    }).toString();
+
+    const socket = new WebSocket(url, {
+      headers: { 'Api-Subscription-Key': config.apiKey },
+      handshakeTimeout: OPEN_TIMEOUT_MS,
+      perMessageDeflate: false,
+    });
+    const stream = new SarvamStream(socket, events);
+    return stream.waitUntilReady();
+  }
+
+  private constructor(socket: WebSocket, events: StreamEvents) {
+    this.socket = socket;
+    this.events = events;
+    this.keepalive = setInterval(() => this.sendJson({ event: 'ping' }), KEEPALIVE_MS);
+    socket.on('message', (data) => this.handleMessage(data.toString()));
+    // 'error' is always followed by 'close', which is where failures are reported.
+    socket.on('error', (error) => {
+      this.fatalError ??= new ProviderError('unavailable', error.message);
+    });
+    socket.on('close', (code, reason) => this.handleClose(code, reason.toString()));
+  }
+
+  get queuedBytes() {
+    return this.socket.bufferedAmount;
+  }
+
+  send(pcm: Uint8Array) {
+    const audio = Buffer.from(pcm.buffer, pcm.byteOffset, pcm.byteLength).toString('base64');
+    this.sendJson({ event: 'audio_input', audio });
+  }
+
+  setMode(mode: TranscriptionMode) {
+    this.pendingMode = mode;
+    this.sendJson({ event: 'config.update', mode });
+  }
+
+  end(): Promise<boolean> {
+    this.released = true;
+    if (this.socket.readyState !== WebSocket.OPEN) return Promise.resolve(this.finishedCleanly);
+    return new Promise((resolve) => {
+      const timeout = setTimeout(() => this.socket.terminate(), END_TIMEOUT_MS);
+      this.socket.once('close', () => {
+        clearTimeout(timeout);
+        resolve(this.finishedCleanly);
+      });
+      this.sendJson({ event: 'end' });
+    });
+  }
+
+  abort() {
+    this.released = true;
+    this.socket.terminate();
+  }
+
+  private waitUntilReady(): Promise<this> {
+    return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        this.fatalError ??= new ProviderError('unavailable', 'Timed out waiting for the session to begin');
+        this.socket.terminate();
+      }, OPEN_TIMEOUT_MS);
+      const onClose = (code: number, reason: Buffer) => {
+        clearTimeout(timeout);
+        reject(this.fatalError ?? errorFromClose(code, reason.toString()));
+      };
+      this.socket.once('close', onClose);
+      this.onReady = () => {
+        clearTimeout(timeout);
+        this.socket.off('close', onClose);
+        this.onReady = null;
+        resolve(this);
+      };
+    });
+  }
+
+  private onReady: (() => void) | null = null;
+
+  private handleMessage(raw: string) {
+    const message = parseSarvamMessage(raw);
+    switch (message?.event) {
+      case 'session.begin':
+        this.requestId = message.request_id;
+        this.onReady?.();
+        break;
+      case 'vad.speech_start':
+        this.events.speechStarted(message.utterance_idx);
+        break;
+      case 'vad.speech_end':
+        this.events.speechEnded(message.utterance_idx);
+        break;
+      case 'transcript.partial':
+        this.events.partial({
+          utterance: message.utterance_idx,
+          text: message.text,
+          language: message.language ?? null,
+        });
+        break;
+      case 'transcript.final':
+        this.events.final({
+          utterance: message.utterance_idx,
+          text: message.text,
+          language: message.language ?? null,
+          startMs: message.start_s == null ? null : Math.round(message.start_s * 1000),
+          endMs: message.end_s == null ? null : Math.round(message.end_s * 1000),
+        });
+        break;
+      case 'config.updated':
+        if (this.pendingMode && message.applied.includes('mode')) {
+          this.events.modeChanged(this.pendingMode);
+          this.pendingMode = null;
+        }
+        break;
+      case 'session.end':
+        this.finishedCleanly = true;
+        break;
+      case 'error':
+        if (message.is_fatal) this.fatalError = errorFromMessage(message);
+        break;
+    }
+  }
+
+  private handleClose(code: number, reason: string) {
+    clearInterval(this.keepalive);
+    const neverReady = this.onReady !== null;
+    if (this.released || neverReady) return;
+    this.released = true;
+    this.events.failed(this.fatalError ?? errorFromClose(code, reason));
+  }
+
+  private sendJson(payload: object) {
+    if (this.socket.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify(payload));
+  }
+}
