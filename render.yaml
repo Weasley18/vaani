@@ -5,7 +5,8 @@ services:
     runtime: docker
     plan: free
     region: singapore
-    healthCheckPath: /ready
+    # Not /ready: Render checks every few seconds, and a query each time would keep a free Neon database awake.
+    healthCheckPath: /health
     envVars:
       - key: DATABASE_URL
         sync: false
