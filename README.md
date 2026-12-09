@@ -103,14 +103,35 @@ Two decisions came out of it:
 
 ## Deploy
 
-[render.yaml](render.yaml) describes a free Render web service built from the Dockerfile. Any host that runs a container
-and allows WebSockets will do.
+The app is one container and a PostgreSQL database. Browsers only allow microphone access over HTTPS.
+
+### On a server of your own
+
+[docker-compose.yml](docker-compose.yml) runs the app, the database and [Caddy](https://caddyserver.com), which gets and
+renews the HTTPS certificate.
+
+1. Point a domain name at the server, and open ports 80 and 443.
+2. Install Docker, clone this repository and create `.env`:
+
+   ```sh
+   SARVAM_API_KEY=your-key
+   DOMAIN=vaani.example.com
+   TRUSTED_PROXY_HOPS=1
+   ```
+
+3. Run `docker compose --profile https up -d --build`. To update, run `git pull` and the same command again.
+
+### On Render
+
+[render.yaml](render.yaml) describes a free web service built from the Dockerfile.
 
 1. Create a PostgreSQL 16 database, for example on [Neon](https://neon.tech), and copy its direct connection string.
    Turn connection pooling off first: migrations hold a session lock, which Neon's pooler does not support.
 2. In Render, choose New, then Blueprint, and select this repository. Enter `DATABASE_URL` and `SARVAM_API_KEY`.
-3. Open the site over HTTPS, which browsers require for microphone access. Migrations run at startup.
+3. Open the site. Migrations run at startup.
 4. Check `remoteAddress` in the logs. If it is not your own address, adjust `TRUSTED_PROXY_HOPS`.
+
+### Cost
 
 A public demo can spend at most 30 minutes of audio a day and 150 in 30 days (about ₹15 and ₹74), whoever uses it. Change
 this with `GLOBAL_DAILY_MINUTES` and `GLOBAL_MONTHLY_MINUTES`.
