@@ -47,44 +47,48 @@ flowchart LR
 ```
 
 One Node.js process serves the REST API, the WebSocket and the built React app, so there is a single origin, no CORS
-and nothing to keep in sync. React, Vite and Tailwind in the browser; Fastify, `ws` and Drizzle on the server.
+and nothing to keep in sync.
 
-The part worth reading about is what happens when something breaks in the middle of a sentence. That, and how audio,
-partial results and duplicates are handled, is in **[docs/design.md](docs/design.md)**. The REST and WebSocket
-interfaces are in **[docs/api.md](docs/api.md)**.
+| Part | Built with |
+| --- | --- |
+| Browser | React, TypeScript, Vite, Tailwind, Web Audio |
+| Server | Node.js, TypeScript, Fastify, `ws`, Zod |
+| Database | PostgreSQL, Drizzle, trigram indexes for search |
+| Speech recognition | Sarvam Saaras v4, over its streaming API |
+| Tests | Vitest, Playwright, GitHub Actions |
+| Hosting | Docker Compose, Caddy, Oracle Cloud |
 
-## Run it
+## How the hard parts are done
 
-You need Node 22.18 or newer, pnpm, Docker and a [Sarvam API key](https://dashboard.sarvam.ai) (new accounts get ₹100
-of credit, about three hours of audio).
+- **Text while you speak.** The browser resamples the microphone to 16 kHz on the audio thread and sends a numbered 100 ms
+  chunk ten times a second. The server passes it on to Sarvam, so the API key never reaches the browser.
+- **Text that changes its mind.** Interim text is replaced, never appended. A sentence gets its place in the transcript
+  when its speech starts, and its final text takes over the same line.
+- **Nothing lost when a connection drops.** Browser and server both keep up to a minute of audio until its text is stored.
+  After a failure, the server opens a new stream to Sarvam and replays only what is missing. Speech that cannot be
+  recovered is shown as a gap with its exact time.
+- **Nothing written twice.** Repeated chunks are recognised by their number, stored sentences are not transcribed again,
+  and a unique constraint in the database catches the rest.
+- **Edits that can be undone.** The engine's text is never changed. Edits are stored beside it, with a history of versions.
+- **Search in two scripts.** Trigram indexes find any part of a word, in Devanagari or Latin letters.
+- **Private without an account.** Each browser gets a random cookie, of which only the hash is stored, and sees only its
+  own recordings.
+- **A bounded bill.** Everyone together can use 30 minutes of audio a day and 150 in 30 days, about ₹74.
 
-```sh
-cp .env.example .env        # then add your SARVAM_API_KEY
-pnpm install
-pnpm db:up                  # PostgreSQL in Docker, on port 5445
-pnpm dev                    # http://localhost:5173
-```
+The reasons behind these choices are in **[docs/design.md](docs/design.md)**, and the REST and WebSocket interfaces in
+**[docs/api.md](docs/api.md)**.
 
-Or run the production container: `docker compose up --build`, then open http://localhost:4000.
+## How it is tested
 
-Every setting is listed in [.env.example](.env.example).
-
-## Tests
-
-```sh
-pnpm typecheck
-pnpm test                                # needs pnpm db:up
-pnpm exec playwright install chromium    # once
-pnpm test:e2e
-```
-
-None of these call Sarvam. They run the real client code against a stand-in server that speaks Sarvam's protocol and
-copies what the live API was observed to do, including dropped connections and refused keys.
+There are 124 automated tests, run on GitHub for every push. Unit tests cover the logic, integration tests run the server
+against a real PostgreSQL, and Playwright records, edits and searches in a real browser. None of them call Sarvam: a
+stand-in server speaks its protocol and copies what the live API was observed to do, including dropped connections and
+refused keys.
 
 ## Benchmark
 
-29 short clips of human speech, streamed to `saaras:v4` at speaking speed on 8 December 2026. Run it with `pnpm evaluate`;
-dataset, scoring and limits are described in [evaluation/README.md](evaluation/README.md).
+29 short clips of human speech, streamed to `saaras:v4` at speaking speed on 8 December 2026. Dataset,
+scoring and limits are described in [evaluation/README.md](evaluation/README.md).
 
 | Speech | Words | Word error rate | Character error rate | First text | Final text |
 | --- | --- | --- | --- | --- | --- |
@@ -103,74 +107,12 @@ Two decisions came out of it:
 - **Audio is sent in 100 ms chunks.** 40, 100 and 500 ms made no practical difference to latency, because Sarvam sends
   interim text about once a second whatever the chunk size.
 
-## Deploy
+## How it is hosted
 
-[vaani.harshringsia.me](https://vaani.harshringsia.me) runs on an Oracle Cloud VM in Mumbai (Arm, 1 OCPU, 6 GB, Ubuntu
-24.04). Docker Compose runs the app and PostgreSQL. Both listen only on the VM itself; the internet reaches the app
-through [Caddy](https://caddyserver.com), which provides the HTTPS that browsers require for microphone access.
-
-```text
-Browser ── HTTPS, WebSocket ──> Caddy ──> Vaani (Node.js) ──> PostgreSQL
-                                                └── WebSocket ──> Sarvam
-```
-
-### On a server of your own
-
-[docker-compose.yml](docker-compose.yml) runs the app, the database and Caddy, which gets and renews the certificate.
-
-1. Point a domain name at the server, and open ports 80 and 443.
-2. Install Docker, clone this repository and create `.env`:
-
-   ```sh
-   SARVAM_API_KEY=your-key
-   DOMAIN=vaani.example.com
-   TRUSTED_PROXY_HOPS=1
-   ```
-
-3. Run `docker compose --profile https up -d --build`. Migrations run at startup.
-4. Check that `https://your-domain/ready` answers `{"status":"ready"}`.
-
-To update, run `git pull` and the command from step 3 again. Recordings are kept in a Docker volume.
-
-### Behind a web server you already have
-
-The live site is set up this way, because its VM also hosts another app whose Caddy uses ports 80 and 443.
-
-1. Create `.env` as above, without `DOMAIN`, and run `docker compose up -d --build`, without the `https` profile.
-2. Forward your domain to `localhost:4000`. The proxy must pass on WebSockets, the `Host` header and `X-Forwarded-For`,
-   which Caddy does by default.
-
-If the proxy runs in Docker, it cannot reach the server's `localhost`. Let the app join its network with a
-`docker-compose.override.yml`, then forward to `vaani-app:4000`:
-
-```yaml
-services:
-  app:
-    networks:
-      default:
-      proxy:
-        aliases: [vaani-app]
-networks:
-  proxy:
-    name: name-of-the-proxy-network
-    external: true
-```
-
-### On Render
-
-[render.yaml](render.yaml) describes a free web service built from the Dockerfile. It is an untested alternative; the
-live site does not use it.
-
-1. Create a PostgreSQL 16 database, for example on [Neon](https://neon.tech), and copy its direct connection string.
-   Turn connection pooling off first: migrations hold a session lock, which Neon's pooler does not support.
-2. In Render, choose New, then Blueprint, and select this repository. Enter `DATABASE_URL` and `SARVAM_API_KEY`.
-3. Open the site. Migrations run at startup.
-4. Check `remoteAddress` in the logs. If it is not your own address, adjust `TRUSTED_PROXY_HOPS`.
-
-### Cost
-
-A public demo can spend at most 30 minutes of audio a day and 150 in 30 days (about ₹15 and ₹74), whoever uses it. Change
-this with `GLOBAL_DAILY_MINUTES` and `GLOBAL_MONTHLY_MINUTES`.
+[vaani.harshringsia.me](https://vaani.harshringsia.me) runs on an Oracle Cloud VM in Mumbai. Docker Compose runs the app
+and PostgreSQL, which listen only on the VM itself. Caddy receives the traffic from the internet and provides HTTPS, which
+browsers require for microphone access. Database migrations run when the app starts, and a restart during a recording is
+handled like any other dropped connection.
 
 ## Known limits
 
