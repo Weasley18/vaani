@@ -14,12 +14,17 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+    restart: unless-stopped
 
   app:
     build: .
+    env_file:
+      - path: .env
+        required: false
+    # These two describe the container, whatever .env says about the development server.
     environment:
       DATABASE_URL: postgres://vaani:vaani@db:5432/vaani
-      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      PORT: 4000
     ports:
       - "127.0.0.1:${APP_PORT:-4000}:4000"
     depends_on:
@@ -29,5 +34,20 @@ services:
     # Long enough to finish the recordings that are running.
     stop_grace_period: 30s
 
+  # For a server of your own: gets a certificate for DOMAIN and serves the app over HTTPS.
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to app:4000
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+    depends_on:
+      - app
+    restart: unless-stopped
+
 volumes:
   db-data:
+  caddy-data:
