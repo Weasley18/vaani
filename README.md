@@ -105,12 +105,18 @@ Two decisions came out of it:
 
 ## Deploy
 
-The app is one container and a PostgreSQL database. Browsers only allow microphone access over HTTPS.
+[vaani.harshringsia.me](https://vaani.harshringsia.me) runs on an Oracle Cloud VM in Mumbai (Arm, 1 OCPU, 6 GB, Ubuntu
+24.04). Docker Compose runs the app and PostgreSQL. Both listen only on the VM itself; the internet reaches the app
+through [Caddy](https://caddyserver.com), which provides the HTTPS that browsers require for microphone access.
+
+```text
+Browser ── HTTPS, WebSocket ──> Caddy ──> Vaani (Node.js) ──> PostgreSQL
+                                                └── WebSocket ──> Sarvam
+```
 
 ### On a server of your own
 
-[docker-compose.yml](docker-compose.yml) runs the app, the database and [Caddy](https://caddyserver.com), which gets and
-renews the HTTPS certificate.
+[docker-compose.yml](docker-compose.yml) runs the app, the database and Caddy, which gets and renews the certificate.
 
 1. Point a domain name at the server, and open ports 80 and 443.
 2. Install Docker, clone this repository and create `.env`:
@@ -121,11 +127,39 @@ renews the HTTPS certificate.
    TRUSTED_PROXY_HOPS=1
    ```
 
-3. Run `docker compose --profile https up -d --build`. To update, run `git pull` and the same command again.
+3. Run `docker compose --profile https up -d --build`. Migrations run at startup.
+4. Check that `https://your-domain/ready` answers `{"status":"ready"}`.
+
+To update, run `git pull` and the command from step 3 again. Recordings are kept in a Docker volume.
+
+### Behind a web server you already have
+
+The live site is set up this way, because its VM also hosts another app whose Caddy uses ports 80 and 443.
+
+1. Create `.env` as above, without `DOMAIN`, and run `docker compose up -d --build`, without the `https` profile.
+2. Forward your domain to `localhost:4000`. The proxy must pass on WebSockets, the `Host` header and `X-Forwarded-For`,
+   which Caddy does by default.
+
+If the proxy runs in Docker, it cannot reach the server's `localhost`. Let the app join its network with a
+`docker-compose.override.yml`, then forward to `vaani-app:4000`:
+
+```yaml
+services:
+  app:
+    networks:
+      default:
+      proxy:
+        aliases: [vaani-app]
+networks:
+  proxy:
+    name: name-of-the-proxy-network
+    external: true
+```
 
 ### On Render
 
-[render.yaml](render.yaml) describes a free web service built from the Dockerfile.
+[render.yaml](render.yaml) describes a free web service built from the Dockerfile. It is an untested alternative; the
+live site does not use it.
 
 1. Create a PostgreSQL 16 database, for example on [Neon](https://neon.tech), and copy its direct connection string.
    Turn connection pooling off first: migrations hold a session lock, which Neon's pooler does not support.
