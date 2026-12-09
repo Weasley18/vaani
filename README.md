@@ -3,6 +3,8 @@
 Live speech-to-text for the way people in India speak, with Hindi and English in the same sentence. Words appear
 while you talk, every sentence is saved as it is finished, and the transcript can be searched, edited and exported.
 
+**Try it: [vaani.harshringsia.me](https://vaani.harshringsia.me)** (no sign-up; recordings are limited to 15 minutes a day)
+
 ![Recording in the studio: finished sentences, the one being spoken in grey, and the live waveform](docs/images/studio.png)
 
 ## Why
