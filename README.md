@@ -151,3 +151,14 @@ this with `GLOBAL_DAILY_MINUTES` and `GLOBAL_MONTHLY_MINUTES`.
 - **One server instance.** Live recordings are held in memory. They survive a restart, but running several instances
   would need each browser to return to the same one.
 - **Guests only.** A transcript belongs to the browser that made it. Clearing cookies loses access.
+
+## AI assistance
+
+I used an AI coding assistant on this project.
+
+- **My part:** the product concept and the architecture, set out in a detailed brief before any code was written. It
+  covers the stack, the streaming path from browser to server to speech API, separate handling of interim and final
+  text, the recording states, the database design, and the rule that lost speech must never be hidden. During the build
+  I chose to use Sarvam alone instead of adding a second engine, set the design direction, asked for the interface to
+  follow the spoken language, and deployed the app on my own server.
+- **The assistant's part:** implementation, tests, documentation and the benchmark, working from that brief.
