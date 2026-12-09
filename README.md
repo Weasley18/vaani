@@ -106,7 +106,8 @@ Two decisions came out of it:
 [render.yaml](render.yaml) describes a free Render web service built from the Dockerfile. Any host that runs a container
 and allows WebSockets will do.
 
-1. Create a PostgreSQL 16 database, for example on [Neon](https://neon.tech), and copy its connection string.
+1. Create a PostgreSQL 16 database, for example on [Neon](https://neon.tech), and copy its direct connection string.
+   Turn connection pooling off first: migrations hold a session lock, which Neon's pooler does not support.
 2. In Render, choose New, then Blueprint, and select this repository. Enter `DATABASE_URL` and `SARVAM_API_KEY`.
 3. Open the site over HTTPS, which browsers require for microphone access. Migrations run at startup.
 4. Check `remoteAddress` in the logs. If it is not your own address, adjust `TRUSTED_PROXY_HOPS`.
